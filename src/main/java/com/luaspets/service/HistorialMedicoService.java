@@ -45,6 +45,8 @@ public class HistorialMedicoService {
         Cita cita = citaRepository.findById(citaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada con id: " + citaId));
 
+        citaService.validarAtendible(cita);
+
         if (historialMedicoRepository.findByCitaId(citaId).isPresent()) {
             throw new BusinessException("Esta cita ya tiene un historial médico registrado");
         }

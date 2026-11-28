@@ -70,6 +70,11 @@ public class TiendaController {
             RedirectAttributes redirectAttributes) {
         Producto producto = productoService.buscarPorId(productoId);
 
+        if (!Boolean.TRUE.equals(producto.getActivo())) {
+            redirectAttributes.addFlashAttribute("error", "Este producto ya no está disponible");
+            return "redirect:/cliente/tienda";
+        }
+
         if (cantidad <= 0 || cantidad > producto.getStock()) {
             redirectAttributes.addFlashAttribute("error",
                     "Stock insuficiente. Disponible: " + producto.getStock());

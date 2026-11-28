@@ -46,12 +46,12 @@
                             <label for="nuevaFechaHora" class="form-label fw-medium">Nueva fecha y hora</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-white"><i class="bi bi-calendar3"></i></span>
-                                <input type="datetime-local" class="form-control" id="nuevaFechaHora" name="nuevaFechaHora"
+                                <input type="datetime-local" class="form-control" id="nuevaFechaHora" name="nuevaFechaHora" step="1800"
                                     th:min="${minFechaHora}" th:max="${maxFechaHora}"
                                     required />
                                 <div class="invalid-feedback" id="nuevaFechaHoraFeedback">Selecciona una fecha y hora válida (no puede ser en el pasado)</div>
                             </div>
-                            <div class="form-text">Atendemos todos los días de 08:00 a 20:00. Las citas se agendan con un mínimo de 24 horas de anticipación.</div>
+                            <div class="form-text">Atendemos todos los días de 08:00 a 20:00. Las citas se agendan en intervalos de 30 minutos, con un mínimo de 24 horas de anticipación.</div>
                         </div>
 
                         <div class="d-flex justify-content-end gap-2">

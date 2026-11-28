@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.luaspets.exception.BusinessException;
 import com.luaspets.model.EstadoPedido;
 import com.luaspets.model.Pedido;
 import com.luaspets.repository.DetallePedidoRepository;
@@ -73,7 +74,12 @@ public class AdminPedidoController {
     @PostMapping("/{id}/estado")
     public String actualizarEstado(@PathVariable Long id, @RequestParam EstadoPedido nuevoEstado,
             RedirectAttributes redirectAttributes) {
-        pedidoService.actualizarEstado(id, nuevoEstado);
+        try {
+            pedidoService.actualizarEstado(id, nuevoEstado);
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/admin/pedidos";
+        }
         redirectAttributes.addFlashAttribute("exito", "Estado del pedido actualizado correctamente.");
         return "redirect:/admin/pedidos";
     }

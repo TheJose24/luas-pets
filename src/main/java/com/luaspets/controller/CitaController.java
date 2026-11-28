@@ -2,6 +2,7 @@ package com.luaspets.controller;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.AccessDeniedException;
@@ -31,7 +32,7 @@ public class CitaController {
 
     private static final DateTimeFormatter DATETIME_LOCAL_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
     private static final long HORAS_ANTICIPACION_MINIMA = 24;
-    private static final long MESES_ANTICIPACION_MAXIMA = 6;
+    private static final long MESES_ANTICIPACION_MAXIMA = CitaService.MESES_ANTICIPACION_MAXIMA;
 
     private final CitaService citaService;
     private final MascotaService mascotaService;
@@ -132,7 +133,15 @@ public class CitaController {
 
     private void agregarLimitesDeFecha(Model model) {
         LocalDateTime ahora = LocalDateTime.now();
-        model.addAttribute("minFechaHora", ahora.plusHours(HORAS_ANTICIPACION_MINIMA).format(DATETIME_LOCAL_FORMAT));
+        // El step="1800" del input datetime-local se cuenta desde "min", asi que
+        // el minimo se redondea hacia arriba al siguiente turno de 30 minutos
+        // para que el selector ofrezca solo horas de la grilla (:00 y :30).
+        LocalDateTime minimo = ahora.plusHours(HORAS_ANTICIPACION_MINIMA).truncatedTo(ChronoUnit.MINUTES);
+        int resto = minimo.getMinute() % CitaService.MINUTOS_POR_TURNO;
+        if (resto != 0) {
+            minimo = minimo.plusMinutes(CitaService.MINUTOS_POR_TURNO - resto);
+        }
+        model.addAttribute("minFechaHora", minimo.format(DATETIME_LOCAL_FORMAT));
         model.addAttribute("maxFechaHora",
                 ahora.plusMonths(MESES_ANTICIPACION_MAXIMA).format(DATETIME_LOCAL_FORMAT));
     }

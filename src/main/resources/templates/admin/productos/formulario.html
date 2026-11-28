@@ -24,6 +24,9 @@
         <div class="row justify-content-center">
             <div class="col-12 col-lg-8">
                 <div class="lp-card p-4 p-md-5">
+                    <div class="lp-alert lp-alert-danger" th:if="${error}">
+                        <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+                    </div>
                     <form th:action="${esEdicion} ? @{/admin/productos/{id}/editar(id=${producto.id})} : @{/admin/productos/nuevo}"
                         th:object="${producto}" method="post" class="needs-validation" novalidate>
 

@@ -14,7 +14,9 @@ import com.luaspets.exception.BusinessException;
 import com.luaspets.exception.ResourceNotFoundException;
 import com.luaspets.model.Cita;
 import com.luaspets.model.EstadoCita;
+import com.luaspets.model.EstadoMascota;
 import com.luaspets.model.Mascota;
+import com.luaspets.model.Rol;
 import com.luaspets.model.TipoNotificacion;
 import com.luaspets.model.Usuario;
 import com.luaspets.repository.CitaRepository;
@@ -30,6 +32,9 @@ public class CitaService {
     private static final LocalTime HORA_APERTURA = LocalTime.of(8, 0);
     private static final LocalTime HORA_CIERRE = LocalTime.of(20, 0);
     private static final long HORAS_ANTICIPACION_MINIMA = 24;
+    public static final long MESES_ANTICIPACION_MAXIMA = 6;
+    public static final int MINUTOS_POR_TURNO = 30;
+    public static final int LONGITUD_MAXIMA_MOTIVO = 255;
 
     private final CitaRepository citaRepository;
     private final MascotaRepository mascotaRepository;
@@ -53,6 +58,13 @@ public class CitaService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Doctor no encontrado con id: " + cita.getDoctor().getId()));
 
+        if (doctor.getRol() != Rol.DOCTOR || !Boolean.TRUE.equals(doctor.getActivo())) {
+            throw new BusinessException("El doctor seleccionado no está disponible");
+        }
+        if (mascota.getEstado() == EstadoMascota.INACTIVO) {
+            throw new BusinessException("No se pueden agendar citas para una mascota inactiva");
+        }
+        validarMotivo(cita.getMotivo());
         validarHorario(cita.getFechaHora());
 
         if (citaRepository.existsByDoctorIdAndFechaHoraAndEstadoNot(doctor.getId(), cita.getFechaHora(),
@@ -97,6 +109,9 @@ public class CitaService {
             throw new BusinessException("El doctor ya tiene una cita agendada en ese horario");
         }
         cita.setFechaHora(nuevaFechaHora);
+        // Una cita confirmada que cambia de horario vuelve a quedar pendiente:
+        // el doctor confirmo el horario anterior, no el nuevo.
+        cita.setEstado(EstadoCita.PENDIENTE);
         Cita guardada = citaRepository.save(cita);
 
         try {
@@ -139,6 +154,9 @@ public class CitaService {
         if (cita.getEstado() == EstadoCita.ATENDIDA) {
             throw new BusinessException("No se puede cancelar una cita ya atendida");
         }
+        if (cita.getEstado() == EstadoCita.CANCELADA) {
+            throw new BusinessException("La cita ya está cancelada");
+        }
         cita.setEstado(EstadoCita.CANCELADA);
         Cita guardada = citaRepository.save(cita);
 
@@ -157,6 +175,7 @@ public class CitaService {
     @Transactional
     public Cita marcarComoAtendida(Long citaId) {
         Cita cita = buscarPorId(citaId);
+        validarAtendible(cita);
         cita.setEstado(EstadoCita.ATENDIDA);
         return citaRepository.save(cita);
     }
@@ -174,6 +193,23 @@ public class CitaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada con id: " + id));
     }
 
+    // Solo una cita activa (pendiente o confirmada) puede atenderse: una
+    // cancelada o ya atendida no debe recibir un historial medico.
+    public void validarAtendible(Cita cita) {
+        if (cita.getEstado() != EstadoCita.PENDIENTE && cita.getEstado() != EstadoCita.CONFIRMADA) {
+            throw new BusinessException("Solo se pueden atender citas pendientes o confirmadas");
+        }
+    }
+
+    private void validarMotivo(String motivo) {
+        if (motivo == null || motivo.isBlank()) {
+            throw new BusinessException("Debes indicar el motivo de la cita");
+        }
+        if (motivo.length() > LONGITUD_MAXIMA_MOTIVO) {
+            throw new BusinessException("El motivo no puede superar los " + LONGITUD_MAXIMA_MOTIVO + " caracteres");
+        }
+    }
+
     // Se aplica solo al agendar y reprogramar (crear/mover una cita hacia un
     // horario nuevo). NO se aplica a confirmar, cancelar ni marcar como
     // atendida: esas operan sobre citas ya existentes, y pueden referirse a
@@ -183,12 +219,22 @@ public class CitaService {
         if (fechaHora == null) {
             throw new BusinessException("Debes indicar la fecha y hora de la cita");
         }
-        if (fechaHora.isBefore(LocalDateTime.now().plusHours(HORAS_ANTICIPACION_MINIMA))) {
+        LocalDateTime ahora = LocalDateTime.now();
+        if (fechaHora.isBefore(ahora.plusHours(HORAS_ANTICIPACION_MINIMA))) {
             throw new BusinessException("Las citas deben agendarse con al menos 24 horas de anticipación");
+        }
+        if (fechaHora.isAfter(ahora.plusMonths(MESES_ANTICIPACION_MAXIMA))) {
+            throw new BusinessException(
+                    "Las citas solo pueden agendarse con hasta " + MESES_ANTICIPACION_MAXIMA + " meses de anticipación");
         }
         LocalTime hora = fechaHora.toLocalTime();
         if (hora.isBefore(HORA_APERTURA) || hora.isAfter(HORA_CIERRE)) {
             throw new BusinessException("El horario de atención es de 08:00 a 20:00");
+        }
+        // Grilla de turnos de 30 minutos: asi la comprobacion de "doctor ocupado"
+        // por hora exacta equivale a comprobar que dos citas no se solapan.
+        if (hora.getMinute() % MINUTOS_POR_TURNO != 0 || hora.getSecond() != 0 || hora.getNano() != 0) {
+            throw new BusinessException("Las citas se agendan en intervalos de 30 minutos (por ejemplo 10:00 o 10:30)");
         }
     }
 }

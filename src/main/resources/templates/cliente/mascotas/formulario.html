@@ -24,6 +24,9 @@
         <div class="row justify-content-center">
             <div class="col-12 col-lg-8">
                 <div class="lp-card p-4 p-md-5">
+                    <div class="lp-alert lp-alert-danger" th:if="${error}">
+                        <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+                    </div>
                     <form th:action="@{/cliente/mascotas/nueva}" th:object="${mascota}" method="post"
                         class="needs-validation" novalidate>
 
@@ -62,7 +65,8 @@
                             </div>
                             <div class="col-12 col-md-6">
                                 <label for="fechaNacimiento" class="form-label fw-medium">Fecha de nacimiento</label>
-                                <input type="date" class="form-control" id="fechaNacimiento" th:field="*{fechaNacimiento}" />
+                                <input type="date" class="form-control" id="fechaNacimiento" th:field="*{fechaNacimiento}"
+                                    th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}" />
                             </div>
                             <div class="col-12 col-md-6">
                                 <label for="peso" class="form-label fw-medium">Peso (kg)</label>

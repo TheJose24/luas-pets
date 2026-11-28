@@ -1,6 +1,7 @@
 package com.luaspets;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -22,12 +23,15 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
+import com.luaspets.exception.BusinessException;
+import com.luaspets.model.EstadoPedido;
 import com.luaspets.model.Pedido;
 import com.luaspets.model.Producto;
 import com.luaspets.model.Usuario;
 import com.luaspets.repository.PedidoRepository;
 import com.luaspets.repository.ProductoRepository;
 import com.luaspets.repository.UsuarioRepository;
+import com.luaspets.service.PedidoService;
 
 /**
  * Cubre: agregar al carrito (contador y total), confirmar pedido (persistencia,
@@ -50,6 +54,9 @@ class TiendaCarritoPedidoIntegrationTest {
 
     @Autowired
     private PedidoRepository pedidoRepository;
+
+    @Autowired
+    private PedidoService pedidoService;
 
     private MockMvc mockMvc;
 
@@ -233,5 +240,69 @@ class TiendaCarritoPedidoIntegrationTest {
 
         mvc().perform(get("/cliente/api/carrito").session(session))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void productoInactivoNoSePuedeAgregarNiComprar() throws Exception {
+        MockHttpSession session = registrarYLoguearCliente("producto.inactivo@test.com");
+        Usuario cliente = usuarioRepository.findByEmail("producto.inactivo@test.com").orElseThrow();
+        Producto producto = crearProducto("Collar descontinuado", "18.00", 10);
+
+        mvc().perform(post("/cliente/tienda/agregar").with(csrf()).session(session)
+                .param("productoId", producto.getId().toString())
+                .param("cantidad", "1"));
+
+        producto.setActivo(false);
+        productoRepository.save(producto);
+
+        mvc().perform(post("/cliente/tienda/agregar").with(csrf()).session(session)
+                        .param("productoId", producto.getId().toString())
+                        .param("cantidad", "1"))
+                .andExpect(redirectedUrl("/cliente/tienda"))
+                .andExpect(flash().attribute("error", "Este producto ya no está disponible"));
+
+        mvc().perform(post("/cliente/api/carrito/agregar").with(csrf()).session(session)
+                        .param("productoId", producto.getId().toString())
+                        .param("cantidad", "1"))
+                .andExpect(jsonPath("$.exito").value(false))
+                .andExpect(jsonPath("$.mensaje").value("Collar descontinuado ya no está disponible"));
+
+        // El que ya estaba en el carrito antes de desactivarse tampoco se compra.
+        mvc().perform(post("/cliente/carrito/confirmar").with(csrf()).session(session))
+                .andExpect(redirectedUrl("/cliente/carrito"))
+                .andExpect(flash().attribute("error", "El producto Collar descontinuado ya no está disponible"));
+
+        assertThat(pedidoRepository.findByClienteIdOrderByFechaDesc(cliente.getId())).isEmpty();
+        assertThat(productoRepository.findById(producto.getId()).orElseThrow().getStock()).isEqualTo(10);
+    }
+
+    @Test
+    void estadoDelPedidoSoloAvanzaHaciaAdelante() throws Exception {
+        MockHttpSession session = registrarYLoguearCliente("pedido.estados@test.com");
+        Usuario cliente = usuarioRepository.findByEmail("pedido.estados@test.com").orElseThrow();
+        Producto producto = crearProducto("Arena sanitaria", "22.00", 10);
+
+        mvc().perform(post("/cliente/tienda/agregar").with(csrf()).session(session)
+                .param("productoId", producto.getId().toString())
+                .param("cantidad", "1"));
+        mvc().perform(post("/cliente/carrito/confirmar").with(csrf()).session(session));
+        Long pedidoId = pedidoRepository.findByClienteIdOrderByFechaDesc(cliente.getId()).get(0).getId();
+
+        BusinessException mismo = assertThrows(BusinessException.class,
+                () -> pedidoService.actualizarEstado(pedidoId, EstadoPedido.PENDIENTE));
+        assertThat(mismo.getMessage()).isEqualTo("No se puede cambiar un pedido pendiente a pendiente");
+
+        assertThat(pedidoService.actualizarEstado(pedidoId, EstadoPedido.CONFIRMADO).getEstado())
+                .isEqualTo(EstadoPedido.CONFIRMADO);
+
+        BusinessException atras = assertThrows(BusinessException.class,
+                () -> pedidoService.actualizarEstado(pedidoId, EstadoPedido.PENDIENTE));
+        assertThat(atras.getMessage()).isEqualTo("No se puede cambiar un pedido confirmado a pendiente");
+
+        assertThat(pedidoService.actualizarEstado(pedidoId, EstadoPedido.ENTREGADO).getEstado())
+                .isEqualTo(EstadoPedido.ENTREGADO);
+        assertThrows(BusinessException.class,
+                () -> pedidoService.actualizarEstado(pedidoId, EstadoPedido.CONFIRMADO));
+        assertThat(pedidoRepository.findById(pedidoId).orElseThrow().getEstado()).isEqualTo(EstadoPedido.ENTREGADO);
     }
 }

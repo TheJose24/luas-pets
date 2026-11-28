@@ -1,10 +1,12 @@
 package com.luaspets.service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.luaspets.exception.BusinessException;
 import com.luaspets.exception.ResourceNotFoundException;
 import com.luaspets.model.EstadoMascota;
 import com.luaspets.model.Mascota;
@@ -27,6 +29,10 @@ public class MascotaService {
     public Mascota registrarMascota(Mascota mascota, Long clienteId) {
         Usuario cliente = usuarioRepository.findById(clienteId)
                 .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado con id: " + clienteId));
+        if (mascota.getFechaNacimiento() != null && mascota.getFechaNacimiento().isAfter(LocalDate.now())) {
+            throw new BusinessException("La fecha de nacimiento no puede ser futura");
+        }
+        mascota.setId(null);
         mascota.setCliente(cliente);
         if (mascota.getEstado() == null) {
             mascota.setEstado(EstadoMascota.ACTIVO);

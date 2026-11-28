@@ -6,7 +6,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -19,6 +22,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
+import com.luaspets.model.EstadoMascota;
 import com.luaspets.model.Mascota;
 import com.luaspets.model.Usuario;
 import com.luaspets.repository.MascotaRepository;
@@ -126,5 +130,48 @@ class MascotaIntegrationTest {
 
         mvc().perform(get("/cliente/dashboard").session(session))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void postConIdDeOtraMascotaNoLaSobrescribe() throws Exception {
+        registrarYLoguearCliente("victima.binding@test.com");
+        Usuario victima = usuarioRepository.findByEmail("victima.binding@test.com").orElseThrow();
+        Mascota mascotaVictima = crearMascotaPara(victima);
+
+        MockHttpSession sesionAtacante = registrarYLoguearCliente("atacante.binding@test.com");
+        Usuario atacante = usuarioRepository.findByEmail("atacante.binding@test.com").orElseThrow();
+
+        mvc().perform(post("/cliente/mascotas/nueva").with(csrf()).session(sesionAtacante)
+                        .param("id", mascotaVictima.getId().toString())
+                        .param("estado", "INACTIVO")
+                        .param("nombre", "Robada")
+                        .param("especie", "Gato"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/cliente/mascotas?exito"));
+
+        Mascota intacta = mascotaRepository.findWithClienteById(mascotaVictima.getId()).orElseThrow();
+        assertThat(intacta.getNombre()).isEqualTo("Firulais");
+        assertThat(intacta.getCliente().getId()).isEqualTo(victima.getId());
+
+        List<Mascota> delAtacante = mascotaRepository.findByClienteId(atacante.getId());
+        assertThat(delAtacante).hasSize(1);
+        assertThat(delAtacante.get(0).getId()).isNotEqualTo(mascotaVictima.getId());
+        assertThat(delAtacante.get(0).getEstado()).isEqualTo(EstadoMascota.ACTIVO);
+    }
+
+    @Test
+    void fechaDeNacimientoFuturaEsRechazada() throws Exception {
+        MockHttpSession session = registrarYLoguearCliente("fecha.futura@test.com");
+        Usuario cliente = usuarioRepository.findByEmail("fecha.futura@test.com").orElseThrow();
+
+        mvc().perform(post("/cliente/mascotas/nueva").with(csrf()).session(session)
+                        .param("nombre", "Futuro")
+                        .param("especie", "Perro")
+                        .param("fechaNacimiento", LocalDate.now().plusDays(5).toString()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("cliente/mascotas/formulario"))
+                .andExpect(model().attribute("error", "La fecha de nacimiento no puede ser futura"));
+
+        assertThat(mascotaRepository.findByClienteId(cliente.getId())).isEmpty();
     }
 }

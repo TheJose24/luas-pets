@@ -62,6 +62,9 @@ public class PedidoService {
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Producto no encontrado con id: " + detalle.getProducto().getId()));
 
+            if (!Boolean.TRUE.equals(producto.getActivo())) {
+                throw new BusinessException("El producto " + producto.getNombre() + " ya no está disponible");
+            }
             if (producto.getStock() < detalle.getCantidad()) {
                 throw new BusinessException("Stock insuficiente para el producto: " + producto.getNombre());
             }
@@ -116,6 +119,12 @@ public class PedidoService {
     @Transactional
     public Pedido actualizarEstado(Long pedidoId, EstadoPedido nuevoEstado) {
         Pedido pedido = buscarPorId(pedidoId);
+        // Solo se avanza en el orden del flujo (PENDIENTE -> CONFIRMADO ->
+        // ENTREGADO); repetir el estado actual o retroceder no tiene sentido.
+        if (nuevoEstado == null || nuevoEstado.ordinal() <= pedido.getEstado().ordinal()) {
+            throw new BusinessException("No se puede cambiar un pedido " + nombreEstado(pedido.getEstado())
+                    + " a " + (nuevoEstado == null ? "un estado vacío" : nombreEstado(nuevoEstado)));
+        }
         pedido.setEstado(nuevoEstado);
         Pedido guardado = pedidoRepository.save(pedido);
 
@@ -131,5 +140,9 @@ public class PedidoService {
         }
 
         return guardado;
+    }
+
+    private String nombreEstado(EstadoPedido estado) {
+        return estado.name().toLowerCase(Locale.ROOT);
     }
 }

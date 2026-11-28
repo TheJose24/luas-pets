@@ -9,13 +9,16 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.luaspets.exception.BusinessException;
 import com.luaspets.model.Producto;
 import com.luaspets.repository.ProductoRepository;
 import com.luaspets.service.ProductoService;
@@ -77,9 +80,22 @@ public class AdminProductoController {
         return "admin/productos/formulario";
     }
 
+    // Lista blanca: id y activo nunca vienen del formulario (la edicion usa el
+    // id de la ruta y el estado se cambia con activar/desactivar).
+    @InitBinder("producto")
+    public void camposProducto(WebDataBinder binder) {
+        binder.setAllowedFields("nombre", "descripcion", "precio", "stock", "categoria", "imagenUrl");
+    }
+
     @PostMapping("/nuevo")
-    public String nuevo(@ModelAttribute Producto producto) {
-        productoService.crearProducto(producto);
+    public String nuevo(@ModelAttribute Producto producto, Model model) {
+        try {
+            productoService.crearProducto(producto);
+        } catch (BusinessException e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("esEdicion", false);
+            return "admin/productos/formulario";
+        }
         return "redirect:/admin/productos?exito";
     }
 
@@ -91,8 +107,15 @@ public class AdminProductoController {
     }
 
     @PostMapping("/{id}/editar")
-    public String editar(@PathVariable("id") Long productoId, @ModelAttribute Producto producto) {
-        productoService.actualizarProducto(productoId, producto);
+    public String editar(@PathVariable("id") Long productoId, @ModelAttribute Producto producto, Model model) {
+        try {
+            productoService.actualizarProducto(productoId, producto);
+        } catch (BusinessException e) {
+            producto.setId(productoId);
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("esEdicion", true);
+            return "admin/productos/formulario";
+        }
         return "redirect:/admin/productos?actualizado";
     }
 

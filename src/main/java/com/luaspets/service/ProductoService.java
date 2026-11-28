@@ -1,10 +1,12 @@
 package com.luaspets.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.luaspets.exception.BusinessException;
 import com.luaspets.exception.ResourceNotFoundException;
 import com.luaspets.model.Producto;
 import com.luaspets.repository.ProductoRepository;
@@ -33,6 +35,8 @@ public class ProductoService {
 
     @Transactional
     public Producto crearProducto(Producto producto) {
+        validarDatos(producto);
+        producto.setId(null);
         producto.setActivo(true);
         return productoRepository.save(producto);
     }
@@ -48,6 +52,7 @@ public class ProductoService {
     @Transactional
     public Producto actualizarProducto(Long id, Producto datos) {
         Producto producto = buscarPorId(id);
+        validarDatos(datos);
         producto.setNombre(datos.getNombre());
         producto.setDescripcion(datos.getDescripcion());
         producto.setPrecio(datos.getPrecio());
@@ -69,5 +74,17 @@ public class ProductoService {
         Producto producto = buscarPorId(id);
         producto.setActivo(true);
         productoRepository.save(producto);
+    }
+
+    private void validarDatos(Producto datos) {
+        if (datos.getNombre() == null || datos.getNombre().isBlank()) {
+            throw new BusinessException("El nombre del producto es obligatorio");
+        }
+        if (datos.getPrecio() == null || datos.getPrecio().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BusinessException("El precio debe ser mayor a 0");
+        }
+        if (datos.getStock() == null || datos.getStock() < 0) {
+            throw new BusinessException("El stock no puede ser negativo");
+        }
     }
 }

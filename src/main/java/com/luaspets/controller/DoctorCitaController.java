@@ -115,9 +115,15 @@ public class DoctorCitaController {
 
     @GetMapping("/{id}/atender")
     public String atenderForm(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails userDetails,
-            Model model) {
+            Model model, RedirectAttributes redirectAttributes) {
         Cita cita = citaService.buscarPorId(id);
         validarDoctor(cita, userDetails);
+        try {
+            citaService.validarAtendible(cita);
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/doctor/citas";
+        }
         model.addAttribute("cita", cita);
         model.addAttribute("historial", new HistorialMedico());
         return "doctor/citas/atender";

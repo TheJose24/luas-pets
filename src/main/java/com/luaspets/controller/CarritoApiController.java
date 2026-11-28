@@ -44,6 +44,10 @@ public class CarritoApiController {
             @RequestParam(defaultValue = "1") Integer cantidad) {
         Producto producto = productoService.buscarPorId(productoId);
 
+        if (!Boolean.TRUE.equals(producto.getActivo())) {
+            return construirRespuesta(producto.getNombre() + " ya no está disponible", false);
+        }
+
         if (cantidad == null || cantidad <= 0) {
             return construirRespuesta("La cantidad debe ser mayor a 0", false);
         }

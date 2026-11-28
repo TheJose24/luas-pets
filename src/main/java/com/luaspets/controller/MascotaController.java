@@ -12,7 +12,9 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.luaspets.dto.ConsultaExpediente;
 import com.luaspets.dto.ExpedienteMascota;
+import com.luaspets.exception.BusinessException;
 import com.luaspets.model.Cita;
 import com.luaspets.model.HistorialMedico;
 import com.luaspets.model.Mascota;
@@ -63,10 +66,25 @@ public class MascotaController {
         return "cliente/mascotas/formulario";
     }
 
+    // Lista blanca de los campos que envia el formulario: impide que un POST
+    // fabricado fije id (sobrescribiendo la mascota de otro cliente), cliente
+    // o estado.
+    @InitBinder("mascota")
+    public void camposMascota(WebDataBinder binder) {
+        binder.setAllowedFields("nombre", "especie", "raza", "sexo", "fechaNacimiento", "peso", "alergias",
+                "fotoUrl");
+    }
+
     @PostMapping("/nueva")
-    public String nueva(@ModelAttribute Mascota mascota, @AuthenticationPrincipal CustomUserDetails userDetails) {
+    public String nueva(@ModelAttribute Mascota mascota, @AuthenticationPrincipal CustomUserDetails userDetails,
+            Model model) {
         Long clienteId = userDetails.getUsuario().getId();
-        mascotaService.registrarMascota(mascota, clienteId);
+        try {
+            mascotaService.registrarMascota(mascota, clienteId);
+        } catch (BusinessException e) {
+            model.addAttribute("error", e.getMessage());
+            return "cliente/mascotas/formulario";
+        }
         return "redirect:/cliente/mascotas?exito";
     }
 
