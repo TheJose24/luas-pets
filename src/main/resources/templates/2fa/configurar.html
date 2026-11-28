@@ -1,27 +1,32 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
 <title>Verificación en dos pasos — LUAS Pets</title>
 </head>
 <body>
-<main class="container py-5" style="max-width:560px">
-<div class="card border-0 shadow-sm p-4">
-<h1 class="h4">LUAS Pets · Verificación en dos pasos</h1>
+<main class="lp-mfa">
+<div class="lp-card lp-mfa-card">
+<a th:href="@{/}" class="lp-mfa-brand">
+<span class="lp-icon-circle"><i class="bi bi-heart-pulse-fill"></i></span>Luas Pets
+</a>
+<span class="lp-mfa-shield" aria-hidden="true"><i class="bi bi-shield-lock-fill"></i></span>
+<h1 class="lp-mfa-title">Verificación en dos pasos</h1>
 <div class="lp-alert lp-alert-danger" th:if="${error}" th:text="${error}">
 </div>
-<p>Escanea este QR con Google Authenticator, Microsoft Authenticator, Aegis o 2FAS. Esta configuración caduca en 10 minutos y solo se activa al verificar un código.</p>
+<p class="lp-mfa-text">Escanea este QR con Google Authenticator, Microsoft Authenticator, Aegis o 2FAS. Esta configuración caduca en 10 minutos y solo se activa al verificar un código.</p>
 <img th:src="${qr}" width="280" height="280" alt="QR de configuración del autenticador" class="mx-auto d-block">
-<p>Clave manual (guárdala de forma privada): <code th:text="${secreto}">
+<p class="lp-mfa-text">Clave manual (guárdala de forma privada): <code th:text="${secreto}">
 </code>
 </p>
 <form th:action="@{/2fa/activar}" method="post">
-<label for="codigo">Código de 6 dígitos</label>
-<input class="form-control mb-3" id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
-<button class="lp-btn-primary border-0" type="submit">Activar verificación</button>
+<label class="form-label fw-medium" style="color: var(--lp-ink);" for="codigo">Código de 6 dígitos</label>
+<input class="form-control form-control-lg mb-3 lp-mfa-code-input" id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+<button class="lp-btn-primary border-0 w-100" type="submit">Activar verificación</button>
 </form>
 <hr>
 <form th:action="@{/logout}" method="post">
-<button class="btn btn-outline-secondary" type="submit">Cerrar sesión</button>
+<button class="lp-mfa-logout" type="submit"><i class="bi bi-box-arrow-left me-1"></i>Cerrar sesión</button>
 </form>
 </div>
 </main>

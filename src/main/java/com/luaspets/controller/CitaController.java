@@ -73,6 +73,7 @@ public class CitaController {
         Usuario doctor = usuarioService.buscarPorId(doctorId);
         if (doctor.getRol() != Rol.DOCTOR) {
             redirectAttributes.addFlashAttribute("error", "El doctor seleccionado no es válido");
+            conservarDatosFormulario(redirectAttributes, mascotaId, null, fechaHora, motivo);
             return "redirect:/cliente/citas/nueva";
         }
 
@@ -86,9 +87,20 @@ public class CitaController {
             citaService.agendarCita(cita);
         } catch (BusinessException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
+            conservarDatosFormulario(redirectAttributes, mascotaId, doctorId, fechaHora, motivo);
             return "redirect:/cliente/citas/nueva";
         }
         return "redirect:/cliente/citas?exito";
+    }
+
+    /** Tras un error de validación, devuelve lo que el usuario ya había llenado. */
+    private void conservarDatosFormulario(RedirectAttributes redirectAttributes, Long mascotaId, Long doctorId,
+            LocalDateTime fechaHora, String motivo) {
+        redirectAttributes.addFlashAttribute("formMascotaId", mascotaId);
+        redirectAttributes.addFlashAttribute("formDoctorId", doctorId);
+        redirectAttributes.addFlashAttribute("formFechaHora",
+                fechaHora == null ? null : fechaHora.withSecond(0).withNano(0).toString());
+        redirectAttributes.addFlashAttribute("formMotivo", motivo);
     }
 
     @GetMapping("/{id}/reprogramar")

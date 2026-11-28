@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Expediente clínico - Luas Pets</title>
 </head>
 <body>
@@ -8,7 +9,7 @@
 <div th:replace="~{fragments/layout :: sidebar('cliente', 'mascotas')}"></div>
 
 <div class="lp-main">
-    <div th:replace="~{fragments/layout :: topbar('Portal Cliente')}"></div>
+    <div th:replace="~{fragments/layout :: topbar('Perfil de mascota')}"></div>
     <div th:replace="~{fragments/layout :: breadcrumb('Mis mascotas', '/cliente/mascotas', ${expediente.nombre})}"></div>
 
     <div class="container-fluid p-4 pt-2">

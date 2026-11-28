@@ -9,6 +9,7 @@ import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.luaspets.exception.BusinessException;
 import com.luaspets.model.Usuario;
@@ -54,7 +55,8 @@ public class AuthController {
 
     @PostMapping("/registro")
     public String registrar(@ModelAttribute Usuario usuario,
-            @RequestParam(required = false) String confirmPassword, Model model) {
+            @RequestParam(required = false) String confirmPassword, Model model,
+            RedirectAttributes redirectAttributes) {
         if (usuario.getPassword() == null || usuario.getPassword().length() < 8) {
             model.addAttribute("error", "La contraseña debe tener al menos 8 caracteres");
             return "registro";
@@ -69,6 +71,8 @@ public class AuthController {
             model.addAttribute("error", e.getMessage());
             return "registro";
         }
+        // Prellena el correo en el login para que el usuario solo escriba su contraseña.
+        redirectAttributes.addFlashAttribute("emailRegistrado", usuario.getEmail());
         return "redirect:/login?registrado";
     }
 }

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Detalle del pedido - Luas Pets</title>
 </head>
 <body>
@@ -82,11 +83,14 @@
             <div class="col-12 col-lg-4">
                 <div class="lp-card p-4">
                     <h6 class="text-uppercase small text-muted mb-3">Actualizar estado</h6>
-                    <form th:action="@{/admin/pedidos/{id}/estado(id=${pedido.id})}" method="post">
+                    <p class="small mb-0" style="color: var(--lp-body);" th:if="${pedido.estado.name() == 'ENTREGADO'}">
+                        <i class="bi bi-check-circle-fill me-1" style="color: var(--lp-success);"></i>Pedido entregado: no requiere más acciones.
+                    </p>
+                    <form th:action="@{/admin/pedidos/{id}/estado(id=${pedido.id})}" method="post"
+                        th:unless="${pedido.estado.name() == 'ENTREGADO'}">
                         <select class="form-select mb-3" id="nuevoEstado" name="nuevoEstado">
-                            <option value="PENDIENTE" th:selected="${pedido.estado.name() == 'PENDIENTE'}">Pendiente</option>
-                            <option value="CONFIRMADO" th:selected="${pedido.estado.name() == 'CONFIRMADO'}">Confirmado</option>
-                            <option value="ENTREGADO" th:selected="${pedido.estado.name() == 'ENTREGADO'}">Entregado</option>
+                            <option value="CONFIRMADO" th:if="${pedido.estado.name() == 'PENDIENTE'}" selected>Confirmado</option>
+                            <option value="ENTREGADO">Entregado</option>
                         </select>
                         <button type="submit" class="lp-btn-primary border-0 w-100 text-center">
                             <i class="bi bi-check-lg me-1"></i>Actualizar

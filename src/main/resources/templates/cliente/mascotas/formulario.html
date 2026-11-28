@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Registrar mascota - Luas Pets</title>
 </head>
 <body>
@@ -87,8 +88,8 @@
                                 </div>
                             </div>
                             <div class="col-12">
-                                <div class="lp-data-box d-inline-flex align-items-center gap-3" id="previewWrapper" style="display: none;">
-                                    <img id="previewFoto" src="" alt="Vista previa" style="width: 64px; height: 64px; object-fit: cover; border-radius: 10px;" />
+                                <div class="lp-data-box align-items-center gap-3" id="previewWrapper" style="display: none;">
+                                    <img id="previewFoto" alt="Vista previa" onerror="this.parentNode.style.display='none'" style="width: 64px; height: 64px; object-fit: cover; border-radius: 10px;" />
                                     <span class="small" style="color: var(--lp-body);">Vista previa de la imagen</span>
                                 </div>
                             </div>

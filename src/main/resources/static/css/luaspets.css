@@ -1385,3 +1385,214 @@ a.lp-exp-summary-card:hover {
         width: calc(100vw - 1.5rem);
     }
 }
+
+/* ==========================================
+   UTILIDADES RESPONSIVE DE ANCHO
+   Bootstrap 5 no trae w-{bp}-auto; las plantillas las usan para que los
+   botones ocupen todo el ancho en móvil y su ancho natural desde el breakpoint.
+   ========================================== */
+@media (min-width: 576px) { .w-sm-auto { width: auto !important; } }
+@media (min-width: 768px) { .w-md-auto { width: auto !important; } }
+@media (min-width: 992px) { .w-lg-auto { width: auto !important; } }
+
+/* La barra lateral solo desplaza en vertical; evita la barra horizontal. */
+.lp-sidebar { overflow-x: hidden; }
+
+/* ==========================================
+   MODO DEMOSTRACIÓN (login)
+   ========================================== */
+.lp-demo-access {
+    border: 1px dashed var(--lp-primary-light);
+    background-color: var(--lp-primary-tint);
+    border-radius: 14px;
+    padding: 1rem;
+}
+
+.lp-demo-access-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--lp-primary-dark);
+}
+
+.lp-demo-account {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    background-color: var(--lp-surface);
+    border: 1px solid var(--lp-border);
+    border-radius: 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.lp-demo-account:hover,
+.lp-demo-account:focus-visible {
+    border-color: var(--lp-primary);
+    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.12);
+    transform: translateY(-1px);
+}
+
+.lp-demo-account-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background-color: var(--lp-primary-soft);
+    color: var(--lp-primary);
+    font-size: 1.1rem;
+}
+
+/* ==========================================
+   VERIFICACIÓN EN DOS PASOS (2FA)
+   ========================================== */
+.lp-mfa {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: radial-gradient(circle at top, var(--lp-primary-tint), var(--lp-bg) 60%);
+}
+
+.lp-mfa-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 2rem;
+    box-shadow: 0 20px 40px rgba(16, 24, 40, 0.08);
+}
+
+.lp-mfa-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 800;
+    color: var(--lp-ink);
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+}
+
+.lp-mfa-shield {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background-color: var(--lp-primary-soft);
+    color: var(--lp-primary);
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+}
+
+.lp-mfa-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--lp-ink);
+    margin-bottom: 0.5rem;
+}
+
+.lp-mfa-text {
+    color: var(--lp-body);
+    font-size: 0.95rem;
+}
+
+.lp-mfa-code-input {
+    letter-spacing: 0.4em;
+    text-align: center;
+    font-weight: 700;
+}
+
+.lp-mfa-card details summary {
+    color: var(--lp-primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    margin-bottom: 0.75rem;
+}
+
+.lp-mfa-codes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    list-style: none;
+    padding: 1rem;
+    background-color: var(--lp-bg);
+    border: 1px dashed var(--lp-border);
+    border-radius: 12px;
+}
+
+.lp-mfa-codes code {
+    color: var(--lp-ink);
+    font-size: 0.8rem;
+}
+
+.lp-mfa-card hr {
+    border-color: var(--lp-border);
+    opacity: 1;
+}
+
+.lp-mfa-logout {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    color: var(--lp-body);
+    font-weight: 600;
+    padding: 0.5rem;
+}
+
+.lp-mfa-logout:hover {
+    color: var(--lp-danger);
+}
+
+/* ==========================================
+   PRIMEROS PASOS (dashboard cliente)
+   ========================================== */
+.lp-onboarding {
+    border-color: var(--lp-primary-soft);
+    background: linear-gradient(135deg, var(--lp-surface), var(--lp-primary-tint));
+}
+
+.lp-onboarding-step {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    height: 100%;
+    padding: 0.9rem 1rem;
+    background-color: var(--lp-surface);
+    border: 1px solid var(--lp-border);
+    border-radius: 12px;
+    text-decoration: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.lp-onboarding-step:hover {
+    border-color: var(--lp-primary);
+    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.1);
+    transform: translateY(-1px);
+}
+
+.lp-onboarding-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: var(--lp-primary-soft);
+    color: var(--lp-primary);
+    font-size: 1.1rem;
+}
+
+.lp-onboarding-step.done {
+    opacity: 0.7;
+}
+
+.lp-onboarding-step.done .lp-onboarding-num {
+    background-color: var(--lp-success);
+    color: #ffffff;
+}

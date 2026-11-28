@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
-<th:block th:fragment="head">
+<th:block th:fragment="headRecursos">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="manifest" th:href="@{/manifest.webmanifest}" href="/manifest.webmanifest">
@@ -177,7 +177,7 @@
                 </div>
             </div>
         </div>
-        <span class="lp-avatar lp-avatar-initial" sec:authentication="name">Usuario</span>
+        <span class="lp-avatar lp-avatar-initial" aria-hidden="true" sec:authentication="principal.usuario.nombre">Usuario</span>
         <span class="fw-medium d-none d-md-inline" style="color: var(--lp-ink);">
             <span sec:authentication="principal.usuario.nombre">Nombre</span>
             <span sec:authentication="principal.usuario.apellido">Apellido</span>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Mi agenda - Luas Pets</title>
 </head>
 <body>
@@ -8,7 +9,7 @@
 <div th:replace="~{fragments/layout :: sidebar('doctor', 'citas')}"></div>
 
 <div class="lp-main">
-    <div th:replace="~{fragments/layout :: topbar('Portal Veterinario')}"></div>
+    <div th:replace="~{fragments/layout :: topbar('Mi agenda')}"></div>
     <div th:replace="~{fragments/layout :: breadcrumb(null, null, 'Mi agenda')}"></div>
 
     <div class="container-fluid p-4 pt-2">
@@ -18,7 +19,7 @@
                 <p class="lp-page-subtitle">Consulta y atiende las citas asignadas a ti.</p>
             </div>
             <span class="lp-chip flex-shrink-0"
-                th:text="${(vista == 'calendario' ? semana.totalCitasSemana : page.totalElements)} + ' citas filtradas'">0 citas filtradas</span>
+                th:with="totalFiltradas=${vista == 'calendario' ? semana.totalCitasSemana : page.totalElements}" th:text="${totalFiltradas} + (${totalFiltradas == 1} ? ' cita filtrada' : ' citas filtradas')">0 citas filtradas</span>
         </div>
 
         <div class="lp-alert lp-alert-success" th:if="${param.atendida}">

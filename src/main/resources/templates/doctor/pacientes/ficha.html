@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Expediente clínico - Luas Pets</title>
 </head>
 <body>
@@ -10,7 +11,7 @@
 <div th:replace="~{fragments/layout :: sidebar('doctor', 'citas')}"></div>
 
 <div class="lp-main">
-    <div th:replace="~{fragments/layout :: topbar('Portal Veterinario')}"></div>
+    <div th:replace="~{fragments/layout :: topbar('Ficha del paciente')}"></div>
     <div th:replace="~{fragments/layout :: breadcrumb('Mi agenda', '/doctor/citas', ${expediente.nombre})}"></div>
 
     <div class="container-fluid p-4 pt-2">

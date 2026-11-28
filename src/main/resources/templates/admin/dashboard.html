@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Panel de Administración - Luas Pets</title>
 </head>
 <body>
@@ -51,7 +52,7 @@
                 <div class="lp-metric-card lp-metric-primary h-100">
                     <div class="lp-metric-card-top">
                         <span class="text-uppercase" style="font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; color: var(--lp-body);">Veterinarios</span>
-                        <span class="lp-metric-icon" style="border-radius: 50%;"><i class="bi bi-clipboard-pulse-fill"></i></span>
+                        <span class="lp-metric-icon" style="border-radius: 50%;"><i class="bi bi-clipboard2-pulse-fill"></i></span>
                     </div>
                     <div class="lp-metric-value" th:text="${totalDoctores}">0</div>
                 </div>
