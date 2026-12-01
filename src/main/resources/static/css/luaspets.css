@@ -1596,3 +1596,167 @@ a.lp-exp-summary-card:hover {
     background-color: var(--lp-success);
     color: #ffffff;
 }
+
+/* ==========================================
+   MI PERFIL
+   ========================================== */
+.lp-page-narrow {
+    max-width: 1320px;
+    margin-left: 0;
+}
+
+@media (min-width: 992px) {
+    .lp-profile-aside {
+        position: sticky;
+        top: 1.5rem;
+    }
+}
+
+.lp-profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--lp-primary-soft), var(--lp-primary-tint));
+    color: var(--lp-primary);
+    font-size: 2.25rem;
+    font-weight: 800;
+    box-shadow: 0 0 0 6px var(--lp-primary-tint);
+}
+
+.lp-profile-facts > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0;
+    border-top: 1px solid var(--lp-border);
+}
+
+.lp-profile-facts dt {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--lp-muted);
+}
+
+.lp-profile-facts dd {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--lp-ink);
+    text-align: right;
+}
+
+.lp-profile-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--lp-muted);
+}
+
+.lp-profile-check {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.65rem;
+    margin: 0 -0.65rem;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.lp-profile-check:hover {
+    background-color: var(--lp-bg);
+}
+
+.lp-profile-check-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    font-size: 1.1rem;
+}
+
+.lp-profile-check-icon.ok { background-color: #d1fae5; color: var(--lp-success); }
+.lp-profile-check-icon.warn { background-color: #fef3c7; color: var(--lp-warning); }
+
+.lp-section-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    margin-bottom: 1.5rem;
+}
+
+.lp-section-head-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background-color: var(--lp-primary-tint);
+    color: var(--lp-primary);
+    font-size: 1.15rem;
+}
+
+.lp-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--lp-border);
+}
+
+@media (max-width: 575.98px) {
+    .lp-form-actions > * {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+.lp-mfa-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    background-color: var(--lp-bg);
+    border: 1px dashed var(--lp-border);
+}
+
+.lp-mfa-panel {
+    height: 100%;
+    padding: 1.25rem;
+    border: 1px solid var(--lp-border);
+    border-radius: 12px;
+    background-color: var(--lp-surface);
+}
+
+.lp-mfa-panel-danger {
+    border-color: #fecaca;
+    background-color: #fffafa;
+}
+
+.lp-btn-danger-outline {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1px solid #fecaca;
+    background-color: var(--lp-surface);
+    color: var(--lp-danger);
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.lp-btn-danger-outline:hover {
+    background-color: #fef2f2;
+}
