@@ -5,6 +5,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -45,8 +48,12 @@ public class Pedido {
     @Column(name = "fecha", nullable = false)
     private LocalDateTime fecha;
 
+    // VARCHAR y no el ENUM nativo de MySQL que Hibernate genera por defecto:
+    // asi agregar un estado (p. ej. CANCELADO) no requiere alterar la columna.
+    // Las bases ya creadas se migran en PedidoEstadoColumnMigration.
     @Enumerated(EnumType.STRING)
-    @Column(name = "estado", nullable = false)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "estado", nullable = false, length = 20)
     @Builder.Default
     private EstadoPedido estado = EstadoPedido.PENDIENTE;
 

@@ -38,19 +38,19 @@
 
                 <div class="row g-3 mb-3">
                     <div class="col-12 col-md-6">
-                        <label for="nombre" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Nombres</label>
+                        <label for="nombre" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Nombres <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="nombre" th:field="*{nombre}" placeholder="Juan" required />
                         <div class="invalid-feedback">Ingresa tu nombre</div>
                     </div>
                     <div class="col-12 col-md-6">
-                        <label for="apellido" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Apellidos</label>
+                        <label for="apellido" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Apellidos <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="apellido" th:field="*{apellido}" placeholder="Pérez" required />
                         <div class="invalid-feedback">Ingresa tu apellido</div>
                     </div>
                 </div>
 
                 <div class="mb-3">
-                    <label for="email" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Correo electrónico</label>
+                    <label for="email" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Correo electrónico <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-envelope" style="color: var(--lp-muted);"></i></span>
                         <input type="email" class="form-control" id="email" th:field="*{email}" placeholder="juan@ejemplo.com" required />
@@ -62,14 +62,15 @@
                     <label for="telefono" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Teléfono</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-telephone" style="color: var(--lp-muted);"></i></span>
-                        <input type="text" class="form-control" id="telefono" th:field="*{telefono}" placeholder="987 654 321" pattern="[0-9]{9}" />
+                        <input type="tel" class="form-control" id="telefono" th:field="*{telefono}" placeholder="987654321"
+                            inputmode="numeric" maxlength="9" pattern="[0-9]{9}" autocomplete="tel-national" />
                         <div class="invalid-feedback">Ingresa un teléfono válido de 9 dígitos</div>
                     </div>
                     <div class="form-text">9 dígitos, sin espacios ni guiones</div>
                 </div>
 
                 <div class="mb-3">
-                    <label for="password" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Contraseña</label>
+                    <label for="password" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Contraseña <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-lock" style="color: var(--lp-muted);"></i></span>
                         <input type="password" class="form-control" id="password" th:field="*{password}" minlength="8" required />
@@ -82,7 +83,7 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="confirmPassword" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Confirmar contraseña</label>
+                    <label for="confirmPassword" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Confirmar contraseña <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-lock" style="color: var(--lp-muted);"></i></span>
                         <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" minlength="8" required />
@@ -97,6 +98,7 @@
                     style="height: 48px;">
                     Crear cuenta<i class="bi bi-arrow-right"></i>
                 </button>
+                <p class="mt-2 mb-0" style="font-size: 0.8rem; color: var(--lp-muted);"><span class="text-danger">*</span> Campo obligatorio</p>
             </form>
 
             <hr class="my-4" style="border-color: var(--lp-border); opacity: 1;" />

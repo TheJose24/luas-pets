@@ -53,7 +53,10 @@
                     </div>
                 </div>
                 <div class="mb-4">
-                    <label for="password" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Contraseña</label>
+                    <div class="d-flex justify-content-between align-items-baseline gap-2">
+                        <label for="password" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Contraseña</label>
+                        <a th:href="@{/recuperar}" class="small" style="color: var(--lp-primary); font-weight: 500;">¿Olvidaste tu contraseña?</a>
+                    </div>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-lock" style="color: var(--lp-muted);"></i></span>
                         <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required

@@ -30,6 +30,7 @@ import com.luaspets.service.NotificacionService;
  */
 @ControllerAdvice(assignableTypes = {
         AdminCitaController.class,
+        AdminClienteController.class,
         AdminDoctorController.class,
         AdminMascotaController.class,
         AdminPedidoController.class,

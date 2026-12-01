@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
+    <title>Recuperar acceso - Luas Pets</title>
+</head>
+<body>
+
+<div class="row g-0" style="min-height: 100vh;">
+    <div class="col-lg-6 d-flex align-items-center justify-content-center bg-white px-4 px-lg-5 py-5">
+        <div style="width: 100%; max-width: 420px;">
+            <a th:href="@{/}" class="d-flex align-items-center gap-2 text-decoration-none mb-5">
+                <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                    style="width: 40px; height: 40px; border-radius: 10px; background-color: var(--lp-primary-soft);">
+                    <i class="bi bi-heart-pulse-fill" style="color: var(--lp-primary);"></i>
+                </span>
+                <span style="font-weight: 600; font-size: 1.1rem; color: var(--lp-ink);">Luas Pets</span>
+            </a>
+
+            <h1 class="mb-1" style="font-size: 1.6rem; font-weight: 700; color: var(--lp-ink);">¿Olvidaste tu contraseña?</h1>
+            <p class="mb-4" style="font-size: 0.95rem; color: var(--lp-body);">
+                Acércate al personal de Luas Pets (o al stand) y te restablecemos el acceso.
+            </p>
+
+            <div class="lp-card lp-help-card p-4 mb-4">
+                <div class="lp-section-head mb-3">
+                    <span class="lp-section-head-icon"><i class="bi bi-person-badge"></i></span>
+                    <h2 class="lp-section-title mb-0 align-self-center">Cómo recuperar tu acceso</h2>
+                </div>
+                <ul class="lp-help-list mb-0">
+                    <li><i class="bi bi-envelope"></i><span>Indica al personal el <strong>correo</strong> con el que te registraste.</span></li>
+                    <li><i class="bi bi-key"></i><span>Te entregaremos una <strong>contraseña temporal</strong> para entrar de inmediato.</span></li>
+                    <li><i class="bi bi-shield-lock"></i><span>Al ingresar, cámbiala desde <strong>Mi perfil</strong> por una que recuerdes.</span></li>
+                </ul>
+            </div>
+
+            <a th:href="@{/login}" class="lp-btn-primary w-100 border-0 d-flex align-items-center justify-content-center gap-2"
+                style="height: 48px;">
+                <i class="bi bi-arrow-left"></i>Volver a iniciar sesión
+            </a>
+
+            <p class="text-center mt-4 mb-0" style="color: var(--lp-body); font-size: 0.95rem;">
+                ¿Aún no tienes cuenta?
+                <a th:href="@{/registro}" style="color: var(--lp-primary); font-weight: 600;">Regístrate</a>
+            </p>
+        </div>
+    </div>
+
+    <div class="col-lg-6 d-none d-lg-block position-relative overflow-hidden">
+        <img th:src="@{/images/login.jpg}" alt="Mascota en la clínica veterinaria"
+            style="width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0;" />
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

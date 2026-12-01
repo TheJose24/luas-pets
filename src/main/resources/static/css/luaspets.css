@@ -1859,3 +1859,185 @@ a.lp-exp-summary-card:hover {
 .lp-help-list strong {
     color: var(--lp-ink);
 }
+
+/* ==========================================
+   UX FERIA: pedidos, carrito, acceso (bloque agregado)
+   - lp-badge-danger / lp-alert-warning: variantes que faltaban
+   - lp-order-steps: linea de tiempo del estado del pedido
+   - lp-order-success: encabezado "¡Pedido recibido!"
+   - lp-qty-stepper: steppers -/+ de la pagina del carrito
+   - lp-temp-password: contraseña temporal mostrada al admin
+   ========================================== */
+.lp-badge-danger {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.lp-alert-warning {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.lp-order-steps {
+    display: flex;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.lp-order-step {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+    color: var(--lp-muted);
+}
+
+/* Conector entre pasos: va del borde de este punto al del siguiente. */
+.lp-order-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 19px;
+    left: calc(50% + 24px);
+    right: calc(-50% + 24px);
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--lp-border);
+}
+
+.lp-order-step.is-done:not(:last-child)::after {
+    background-color: var(--lp-primary);
+}
+
+.lp-order-step-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 2px solid var(--lp-border);
+    background-color: var(--lp-surface);
+    color: var(--lp-muted);
+    font-size: 1rem;
+}
+
+.lp-order-step-text strong {
+    display: block;
+    font-size: 0.9rem;
+    color: inherit;
+}
+
+.lp-order-step-text small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--lp-muted);
+}
+
+.lp-order-step.is-done,
+.lp-order-step.is-current {
+    color: var(--lp-ink);
+}
+
+.lp-order-step.is-done .lp-order-step-dot {
+    border-color: var(--lp-primary);
+    background-color: var(--lp-primary-soft);
+    color: var(--lp-primary-dark);
+}
+
+.lp-order-step.is-current .lp-order-step-dot {
+    border-color: var(--lp-primary);
+    background-color: var(--lp-primary);
+    color: #ffffff;
+    box-shadow: 0 0 0 4px var(--lp-primary-tint);
+}
+
+.lp-order-step.is-cancelled {
+    color: #991b1b;
+}
+
+.lp-order-step.is-cancelled .lp-order-step-dot {
+    border-color: var(--lp-danger);
+    background-color: var(--lp-danger);
+    color: #ffffff;
+    box-shadow: 0 0 0 4px #fee2e2;
+}
+
+@media (max-width: 575.98px) {
+    .lp-order-steps {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .lp-order-step {
+        flex-direction: row;
+        text-align: left;
+        gap: 0.85rem;
+    }
+
+    .lp-order-step:not(:last-child)::after {
+        top: 44px;
+        bottom: -14px;
+        left: 19px;
+        right: auto;
+        width: 2px;
+        height: auto;
+    }
+}
+
+.lp-order-success {
+    border-left: 4px solid var(--lp-primary);
+    background: linear-gradient(135deg, var(--lp-primary-tint) 0%, var(--lp-surface) 60%);
+}
+
+.lp-order-success-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 18px;
+    background-color: var(--lp-primary);
+    color: #ffffff;
+    font-size: 1.8rem;
+}
+
+.lp-qty-stepper button {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 1rem;
+}
+
+.lp-qty-stepper button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.lp-qty-stepper .lp-qty-valor {
+    min-width: 32px;
+    font-size: 1rem;
+}
+
+.lp-temp-password {
+    align-items: flex-start;
+}
+
+.lp-temp-password-code {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 8px;
+    background-color: var(--lp-surface);
+    color: var(--lp-ink);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    user-select: all;
+}
+/* ========== fin bloque UX FERIA ========== */

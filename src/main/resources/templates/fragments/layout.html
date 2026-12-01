@@ -114,6 +114,9 @@
             <a th:href="@{/admin/doctores}" class="lp-sidebar-link" th:classappend="${activo == 'doctores'} ? 'active' : ''">
                 <i class="bi bi-people"></i> <span>Doctores</span>
             </a>
+            <a th:href="@{/admin/clientes}" class="lp-sidebar-link" th:classappend="${activo == 'clientes'} ? 'active' : ''">
+                <i class="bi bi-person-lines-fill"></i> <span>Clientes</span>
+            </a>
             <a th:href="@{/admin/mascotas}" class="lp-sidebar-link" th:classappend="${activo == 'mascotas'} ? 'active' : ''">
                 <i class="bi bi-heart"></i> <span>Mascotas</span>
             </a>
@@ -292,6 +295,90 @@
                     }
                     form.classList.add('was-validated');
                 }, false);
+            });
+        })();
+    </script>
+    <script>
+        // Evita el doble envio: al enviar un formulario .needs-validation valido
+        // o uno marcado con data-submit-once, se deshabilitan sus botones de
+        // envio y se muestra "Guardando…". Escucha en document (fase de burbuja)
+        // para correr DESPUES de los listeners propios del formulario: si alguno
+        // lo cancelo (preventDefault, p. ej. validacion o el carrito por AJAX) o
+        // detuvo la propagacion, no se toca nada. form.submit() por JS (accesos
+        // demo del login) no dispara "submit", asi que tampoco se ve afectado.
+        (function () {
+            var TEXTO = 'Guardando…';
+
+            function botonesDe(form) {
+                return Array.prototype.filter.call(form.elements, function (el) {
+                    return (el.tagName === 'BUTTON' && (el.type || 'submit') === 'submit')
+                        || (el.tagName === 'INPUT' && el.type === 'submit');
+                });
+            }
+
+            document.addEventListener('submit', function (event) {
+                var form = event.target;
+                if (event.defaultPrevented || !(form instanceof HTMLFormElement)) {
+                    return;
+                }
+                if (!form.classList.contains('needs-validation') && !form.hasAttribute('data-submit-once')) {
+                    return;
+                }
+                if (form.getAttribute('target') === '_blank') {
+                    return;
+                }
+                // setTimeout: el valor del boton pulsado (event.submitter) ya se
+                // incluyo en el envio antes de deshabilitarlo.
+                setTimeout(function () {
+                    botonesDe(form).forEach(function (btn) {
+                        if (btn.hasAttribute('data-lp-original')) {
+                            return;
+                        }
+                        btn.setAttribute('data-lp-original', btn.tagName === 'INPUT' ? btn.value : btn.innerHTML);
+                        btn.disabled = true;
+                        btn.setAttribute('aria-busy', 'true');
+                        if (btn.tagName === 'INPUT') {
+                            btn.value = TEXTO;
+                        } else {
+                            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>' + TEXTO;
+                        }
+                    });
+                }, 0);
+            });
+
+            // Al volver con el boton "Atras" (bfcache) los botones deben estar
+            // otra vez disponibles y con su texto original.
+            window.addEventListener('pageshow', function () {
+                document.querySelectorAll('[data-lp-original]').forEach(function (btn) {
+                    var original = btn.getAttribute('data-lp-original');
+                    if (btn.tagName === 'INPUT') {
+                        btn.value = original;
+                    } else {
+                        btn.innerHTML = original;
+                    }
+                    btn.removeAttribute('data-lp-original');
+                    btn.removeAttribute('aria-busy');
+                    btn.disabled = false;
+                });
+            });
+        })();
+    </script>
+    <script>
+        // Telefonos (input type="tel"): solo digitos mientras se escribe.
+        (function () {
+            document.addEventListener('input', function (event) {
+                var el = event.target;
+                if (!(el instanceof HTMLInputElement) || el.type !== 'tel') {
+                    return;
+                }
+                var limpio = el.value.replace(/\D+/g, '');
+                var max = parseInt(el.getAttribute('maxlength'), 10);
+                if (max > 0) {
+                    limpio = limpio.slice(0, max);
+                }
+                if (limpio !== el.value) {
+                    el.value = limpio;
+                }
             });
         })();
     </script>

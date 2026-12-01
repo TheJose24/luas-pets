@@ -26,6 +26,9 @@
         <div class="lp-alert lp-alert-danger" th:if="${error}">
             <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
         </div>
+        <div class="lp-alert lp-alert-warning d-none" id="carritoAviso" role="alert">
+            <i class="bi bi-exclamation-circle"></i> <span id="carritoAvisoTexto"></span>
+        </div>
 
         <div th:if="${#lists.isEmpty(items)}" class="lp-card lp-empty-state">
             <i class="bi bi-cart-x"></i>
@@ -51,7 +54,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr th:each="item : ${items}">
+                                <tr th:each="item : ${items}" th:attr="data-fila-producto=${item.productoId}">
                                     <td style="width: 56px;">
                                         <div class="rounded d-flex align-items-center justify-content-center"
                                             style="width: 48px; height: 48px; background-color: var(--lp-primary-soft);">
@@ -60,18 +63,23 @@
                                     </td>
                                     <td class="fw-semibold" th:text="${item.nombreProducto}">Producto</td>
                                     <td th:text="'S/ ' + ${#numbers.formatDecimal(item.precioUnitario, 1, 2)}">S/ 0.00</td>
-                                    <td>
-                                        <form th:action="@{/cliente/carrito/actualizar}" method="post"
-                                            class="d-flex gap-2 align-items-center">
-                                            <input type="hidden" name="productoId" th:value="${item.productoId}" />
-                                            <input type="number" class="form-control" name="cantidad" min="1"
-                                                th:value="${item.cantidad}" required style="max-width: 80px;" />
-                                            <button type="submit" class="btn btn-sm btn-outline-primary">
-                                                <i class="bi bi-arrow-repeat"></i>
+                                    <td th:with="stock=${stockPorProducto.get(item.productoId)}">
+                                        <div class="lp-qty-control lp-qty-stepper" role="group"
+                                            th:attr="data-producto-id=${item.productoId},data-stock=${stock},aria-label=|Cantidad de ${item.nombreProducto}|">
+                                            <button type="button" data-accion="restar"
+                                                th:attr="aria-label=${item.cantidad == 1} ? 'Quitar del carrito' : 'Disminuir cantidad'">
+                                                <i class="bi" th:classappend="${item.cantidad == 1} ? 'bi-trash' : 'bi-dash'"></i>
                                             </button>
-                                        </form>
+                                            <span class="lp-qty-valor" aria-live="polite" th:text="${item.cantidad}">1</span>
+                                            <button type="button" data-accion="sumar" aria-label="Aumentar cantidad"
+                                                th:disabled="${stock != null and item.cantidad >= stock}">
+                                                <i class="bi bi-plus"></i>
+                                            </button>
+                                        </div>
+                                        <small class="d-block mt-1 lp-qty-max" style="color: var(--lp-muted);"
+                                            th:classappend="${stock != null and item.cantidad >= stock} ? '' : 'd-none'">Máximo disponible</small>
                                     </td>
-                                    <td th:text="'S/ ' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">S/ 0.00</td>
+                                    <td class="lp-subtotal-item" th:text="'S/ ' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">S/ 0.00</td>
                                     <td>
                                         <form th:id="|formEliminarItem${item.productoId}|"
                                             th:action="@{/cliente/carrito/eliminar}" method="post" class="d-none">
@@ -112,10 +120,10 @@
             <div class="col-12 col-lg-4">
                 <div class="lp-card p-4" style="position: sticky; top: 1rem;">
                     <h6 class="text-uppercase small text-muted mb-2">Resumen del pedido</h6>
-                    <p class="mb-4" style="font-size: 1.75rem; font-weight: 700; color: var(--lp-primary);"
+                    <p class="mb-4" id="carritoTotalPagina" aria-live="polite" style="font-size: 1.75rem; font-weight: 700; color: var(--lp-primary);"
                         th:text="'S/ ' + ${#numbers.formatDecimal(total, 1, 2)}">S/ 0.00</p>
 
-                    <form th:id="formConfirmarPedido" th:action="@{/cliente/carrito/confirmar}" method="post" class="d-none">
+                    <form th:id="formConfirmarPedido" th:action="@{/cliente/carrito/confirmar}" method="post" class="d-none" data-submit-once>
                     </form>
                     <button type="button" class="lp-btn-primary border-0 w-100 text-center"
                         data-bs-toggle="modal" data-bs-target="#modalConfirmarPedido">
@@ -136,7 +144,7 @@
                         </div>
                         <div class="modal-body">
                             Vas a confirmar un pedido por un total de
-                            <strong th:text="'S/ ' + ${#numbers.formatDecimal(total, 1, 2)}"></strong>.
+                            <strong id="carritoTotalModal" th:text="'S/ ' + ${#numbers.formatDecimal(total, 1, 2)}"></strong>.
                             Recuerda que esta es una compra simulada, no se realizará ningún pago real.
                         </div>
                         <div class="modal-footer">
@@ -153,5 +161,131 @@
 </div>
 
 <div th:replace="~{fragments/layout :: scripts}"></div>
+<script>
+    // Steppers -/+ del carrito: usan la misma API JSON que el panel lateral
+    // (static/js/carrito.js), que valida el stock en el servidor, y actualizan
+    // cantidad, subtotal y total sin recargar. Bajar de 1 pide confirmacion
+    // con el modal "Quitar producto" de esa fila.
+    (function () {
+        var aviso = document.getElementById('carritoAviso');
+        var avisoTexto = document.getElementById('carritoAvisoTexto');
+
+        function mostrarAviso(mensaje) {
+            if (!aviso || !mensaje) {
+                return;
+            }
+            avisoTexto.textContent = mensaje;
+            aviso.classList.remove('d-none');
+        }
+
+        function ocultarAviso() {
+            if (aviso) {
+                aviso.classList.add('d-none');
+            }
+        }
+
+        function headers() {
+            var h = { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' };
+            var token = document.querySelector('meta[name="_csrf"]');
+            var nombre = document.querySelector('meta[name="_csrf_header"]');
+            if (token && nombre) {
+                h[nombre.getAttribute('content')] = token.getAttribute('content');
+            }
+            return h;
+        }
+
+        function pintarStepper(stepper, cantidad, stock) {
+            var restar = stepper.querySelector('[data-accion="restar"]');
+            var sumar = stepper.querySelector('[data-accion="sumar"]');
+            var icono = restar.querySelector('i');
+            stepper.querySelector('.lp-qty-valor').textContent = cantidad;
+            stepper.setAttribute('data-stock', stock);
+            icono.classList.toggle('bi-trash', cantidad === 1);
+            icono.classList.toggle('bi-dash', cantidad !== 1);
+            restar.setAttribute('aria-label', cantidad === 1 ? 'Quitar del carrito' : 'Disminuir cantidad');
+            restar.disabled = false;
+            sumar.disabled = cantidad >= stock;
+            var maximo = stepper.parentElement.querySelector('.lp-qty-max');
+            if (maximo) {
+                maximo.classList.toggle('d-none', cantidad < stock);
+            }
+        }
+
+        function aplicarRespuesta(data) {
+            if (data.vacio) {
+                window.location.reload();
+                return;
+            }
+            data.items.forEach(function (item) {
+                var fila = document.querySelector('[data-fila-producto="' + item.productoId + '"]');
+                if (!fila) {
+                    return;
+                }
+                pintarStepper(fila.querySelector('.lp-qty-stepper'), item.cantidad, item.stockDisponible);
+                fila.querySelector('.lp-subtotal-item').textContent = item.subtotal;
+            });
+            ['carritoTotalPagina', 'carritoTotalModal'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) {
+                    el.textContent = data.total;
+                }
+            });
+        }
+
+        function reactivar(stepper) {
+            var cantidad = parseInt(stepper.querySelector('.lp-qty-valor').textContent, 10) || 1;
+            var tope = parseInt(stepper.getAttribute('data-stock'), 10);
+            stepper.querySelector('[data-accion="restar"]').disabled = false;
+            stepper.querySelector('[data-accion="sumar"]').disabled = !isNaN(tope) && cantidad >= tope;
+        }
+
+        document.querySelectorAll('.lp-qty-stepper').forEach(function (stepper) {
+            stepper.addEventListener('click', function (event) {
+                var boton = event.target.closest('button[data-accion]');
+                if (!boton || boton.disabled) {
+                    return;
+                }
+                var productoId = stepper.getAttribute('data-producto-id');
+                var actual = parseInt(stepper.querySelector('.lp-qty-valor').textContent, 10) || 1;
+                var stock = parseInt(stepper.getAttribute('data-stock'), 10);
+                var nueva = boton.getAttribute('data-accion') === 'sumar' ? actual + 1 : actual - 1;
+
+                if (nueva < 1) {
+                    var modal = document.getElementById('modalEliminarItem' + productoId);
+                    if (modal) {
+                        bootstrap.Modal.getOrCreateInstance(modal).show();
+                    }
+                    return;
+                }
+                if (!isNaN(stock) && nueva > stock) {
+                    mostrarAviso('Solo quedan ' + stock + ' unidades disponibles.');
+                    return;
+                }
+
+                stepper.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+                fetch('/cliente/api/carrito/actualizar', {
+                    method: 'POST',
+                    headers: headers(),
+                    body: new URLSearchParams({ productoId: productoId, cantidad: nueva })
+                }).then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status);
+                    }
+                    return response.json();
+                }).then(function (data) {
+                    if (data.exito) {
+                        ocultarAviso();
+                    } else {
+                        mostrarAviso(data.mensaje);
+                    }
+                    aplicarRespuesta(data);
+                }).catch(function () {
+                    mostrarAviso('No se pudo actualizar el carrito. Intenta nuevamente.');
+                    reactivar(stepper);
+                });
+            });
+        });
+    })();
+</script>
 </body>
 </html>

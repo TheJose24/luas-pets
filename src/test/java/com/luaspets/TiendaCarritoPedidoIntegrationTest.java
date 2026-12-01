@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
@@ -128,7 +129,7 @@ class TiendaCarritoPedidoIntegrationTest {
 
         mvc().perform(post("/cliente/carrito/confirmar").with(csrf()).session(session))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/cliente/pedidos?exito"));
+                .andExpect(redirectedUrlPattern("/cliente/pedidos/*?nuevo"));
 
         var pedidos = pedidoRepository.findByClienteIdOrderByFechaDesc(cliente.getId());
         assertThat(pedidos).hasSize(1);

@@ -80,7 +80,9 @@ public class AdminPedidoController {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/admin/pedidos";
         }
-        redirectAttributes.addFlashAttribute("exito", "Estado del pedido actualizado correctamente.");
+        redirectAttributes.addFlashAttribute("exito", nuevoEstado == EstadoPedido.CANCELADO
+                ? "Pedido #" + id + " cancelado; el stock de sus productos fue devuelto."
+                : "Estado del pedido actualizado correctamente.");
         return "redirect:/admin/pedidos";
     }
 

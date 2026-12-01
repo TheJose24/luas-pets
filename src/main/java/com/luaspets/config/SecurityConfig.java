@@ -57,7 +57,7 @@ public class SecurityConfig {
         http.addFilterBefore(new MfaGuardFilter(users), AuthorizationFilter.class);
         http.authorizeHttpRequests(auth
                 -> auth
-                    .requestMatchers("/", "/registro", "/login", "/error", "/health", "/css/**", "/js/**",
+                    .requestMatchers("/", "/registro", "/login", "/recuperar", "/error", "/health", "/css/**", "/js/**",
                         "/images/**", "/webjars/**", "/manifest.webmanifest", "/sw.js",
                         "/offline.html", "/icons/**", "/robots.txt")
                     .permitAll()

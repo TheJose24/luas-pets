@@ -13,9 +13,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.luaspets.exception.BusinessException;
 import com.luaspets.model.Pedido;
 import com.luaspets.repository.DetallePedidoRepository;
 import com.luaspets.repository.PedidoRepository;
@@ -75,6 +78,20 @@ public class PedidoController {
         }
         model.addAttribute("pedido", pedido);
         return "cliente/pedidos/detalle";
+    }
+
+    @PostMapping("/{id}/cancelar")
+    public String cancelar(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails userDetails,
+            RedirectAttributes redirectAttributes) {
+        try {
+            pedidoService.cancelarPorCliente(id, userDetails.getUsuario().getId());
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/cliente/pedidos/" + id;
+        }
+        redirectAttributes.addFlashAttribute("exito",
+                "Pedido cancelado. Los productos volvieron a estar disponibles en la tienda.");
+        return "redirect:/cliente/pedidos/" + id;
     }
 
     private Map<Long, Long> cantidadPorPedido(List<Pedido> pedidos) {
