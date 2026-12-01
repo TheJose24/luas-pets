@@ -44,11 +44,15 @@ public class CarritoController {
         List<ItemCarrito> items = carritoService.listarItems();
         // Stock actual de cada producto: tope del boton "+" en los steppers.
         Map<Long, Integer> stockPorProducto = new HashMap<>();
+        Map<Long, String> imagenPorProducto = new HashMap<>();
         for (ItemCarrito item : items) {
-            stockPorProducto.put(item.getProductoId(), productoService.buscarPorId(item.getProductoId()).getStock());
+            var producto = productoService.buscarPorId(item.getProductoId());
+            stockPorProducto.put(item.getProductoId(), producto.getStock());
+            imagenPorProducto.put(item.getProductoId(), producto.getImagenUrl());
         }
         model.addAttribute("items", items);
         model.addAttribute("stockPorProducto", stockPorProducto);
+        model.addAttribute("imagenPorProducto", imagenPorProducto);
         model.addAttribute("total", carritoService.calcularTotal());
         return "cliente/carrito/ver";
     }

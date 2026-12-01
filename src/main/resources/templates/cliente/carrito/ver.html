@@ -55,9 +55,11 @@
                             </thead>
                             <tbody>
                                 <tr th:each="item : ${items}" th:attr="data-fila-producto=${item.productoId}">
-                                    <td style="width: 56px;">
-                                        <div class="rounded d-flex align-items-center justify-content-center"
-                                            style="width: 48px; height: 48px; background-color: var(--lp-primary-soft);">
+                                    <td style="width: 64px;" th:with="img=${imagenPorProducto.get(item.productoId)}">
+                                        <img th:if="${img != null and !#strings.isEmpty(img)}" th:src="${img}" th:alt="${item.nombreProducto}"
+                                            width="52" height="52" style="width: 52px; height: 52px; border-radius: 10px; object-fit: cover;" />
+                                        <div th:unless="${img != null and !#strings.isEmpty(img)}" class="rounded d-flex align-items-center justify-content-center"
+                                            style="width: 52px; height: 52px; background-color: var(--lp-primary-soft);">
                                             <i class="bi bi-box-seam" style="color: var(--lp-primary);"></i>
                                         </div>
                                     </td>
