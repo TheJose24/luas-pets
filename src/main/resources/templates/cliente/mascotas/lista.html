@@ -42,7 +42,7 @@
                 <input type="text" id="buscarMascota" placeholder="Buscar por nombre..." autocomplete="off" />
             </div>
 
-            <div id="gridMascotas" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <div id="gridMascotas" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xxl-4 g-4">
                 <div class="col" th:each="mascota : ${mascotas}"
                     th:with="foto=${mascota.fotoUrl != null and !#strings.isEmpty(mascota.fotoUrl)} ? ${mascota.fotoUrl} : (${mascota.especie == 'Perro'} ? @{/images/default-perro.jpg} : (${mascota.especie == 'Gato'} ? @{/images/default-gato.jpg} : @{/images/default-otro.jpg}))">
                     <div class="lp-pet-card lp-card-hover h-100" th:attr="data-nombre=${#strings.toLowerCase(mascota.nombre)}">

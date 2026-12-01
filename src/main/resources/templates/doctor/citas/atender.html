@@ -41,16 +41,34 @@
                 <div class="lp-card overflow-hidden">
                     <img th:src="${foto}" alt="Foto de la mascota" style="width: 100%; height: 200px; object-fit: cover;" />
                     <div class="p-4">
-                        <h5 class="fw-bold mb-3" th:text="${cita.mascota.nombre}">Mascota</h5>
-                        <p class="mb-1"><strong>Especie:</strong> <span th:text="${cita.mascota.especie}"></span></p>
-                        <p class="mb-1"><strong>Raza:</strong> <span th:text="${cita.mascota.raza}"></span></p>
-                        <p class="mb-1"><strong>Dueño:</strong>
-                            <span th:text="${cita.mascota.cliente.nombre} + ' ' + ${cita.mascota.cliente.apellido}"></span>
-                        </p>
-                        <p class="mb-1"><strong>Fecha:</strong>
-                            <span th:text="${#temporals.format(cita.fechaHora, 'dd/MM/yyyy HH:mm')}"></span>
-                        </p>
-                        <p class="mb-0"><strong>Motivo:</strong> <span th:text="${cita.motivo}"></span></p>
+                        <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                            <h2 class="h4 fw-bold mb-0" style="color: var(--lp-ink);" th:text="${cita.mascota.nombre}">Mascota</h2>
+                            <span class="lp-badge" th:classappend="${cita.estado.name() == 'CONFIRMADA'} ? 'lp-badge-info' : 'lp-badge-warning'"
+                                th:text="${cita.estado.name() == 'CONFIRMADA'} ? 'Confirmada' : 'Pendiente'">Pendiente</span>
+                        </div>
+                        <p class="small mb-3" style="color: var(--lp-body);"
+                            th:text="${cita.mascota.especie} + ' · ' + ${cita.mascota.raza}">Especie · Raza</p>
+                        <div class="lp-data-box mb-3">
+                            <span class="d-block small text-uppercase fw-semibold" style="color: var(--lp-muted); letter-spacing: .04em;">Motivo de la consulta</span>
+                            <span class="fw-medium" style="color: var(--lp-ink);" th:text="${cita.motivo}">Motivo</span>
+                        </div>
+                        <dl class="lp-profile-facts mb-3">
+                            <div>
+                                <dt>Fecha y hora</dt>
+                                <dd th:text="${#temporals.format(cita.fechaHora, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</dd>
+                            </div>
+                            <div>
+                                <dt>Dueño</dt>
+                                <dd th:text="${cita.mascota.cliente.nombre} + ' ' + ${cita.mascota.cliente.apellido}">Dueño</dd>
+                            </div>
+                            <div>
+                                <dt>Peso registrado</dt>
+                                <dd th:text="${cita.mascota.peso != null} ? ${cita.mascota.peso} + ' kg' : 'Sin registrar'">0 kg</dd>
+                            </div>
+                        </dl>
+                        <a th:href="@{/doctor/pacientes/{id}(id=${cita.mascota.id})}" class="lp-btn-outline w-100 text-center">
+                            <i class="bi bi-folder2-open me-1"></i>Ver expediente completo
+                        </a>
                     </div>
                 </div>
             </div>

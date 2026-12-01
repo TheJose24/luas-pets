@@ -82,7 +82,7 @@
             <a th:href="@{/cliente/tienda}" class="lp-btn-primary">Limpiar filtros</a>
         </div>
 
-        <div th:unless="${#lists.isEmpty(productos)}" class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+        <div th:unless="${#lists.isEmpty(productos)}" class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xxl-5 g-3">
             <div class="col" th:each="producto : ${productos}">
                 <div class="lp-product-card lp-card-hover h-100 d-flex flex-column">
                     <div class="lp-product-media">

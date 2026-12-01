@@ -1600,10 +1600,6 @@ a.lp-exp-summary-card:hover {
 /* ==========================================
    MI PERFIL
    ========================================== */
-.lp-page-narrow {
-    max-width: 1320px;
-    margin-left: 0;
-}
 
 @media (min-width: 992px) {
     .lp-profile-aside {
@@ -1759,4 +1755,87 @@ a.lp-exp-summary-card:hover {
 
 .lp-btn-danger-outline:hover {
     background-color: #fef2f2;
+}
+
+/* Botón de mostrar/ocultar contraseña dentro de un input-group:
+   .btn de Bootstrap deja borde y fondo transparentes y anula .input-group-text. */
+.input-group > .btn.input-group-text {
+    background-color: var(--lp-surface);
+    border-color: var(--bs-border-color, #dee2e6);
+    color: var(--lp-muted);
+}
+
+.input-group > .btn.input-group-text:hover,
+.input-group > .btn.input-group-text:focus-visible {
+    background-color: var(--lp-bg);
+    color: var(--lp-primary);
+}
+
+/* Secciones del perfil con la misma altura cuando van lado a lado. */
+.lp-profile-section {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.lp-profile-form {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.lp-profile-form .lp-form-actions {
+    margin-top: auto;
+}
+
+.lp-profile-form > .row {
+    margin-bottom: 1.5rem;
+}
+
+/* Los íconos dentro de botones/enlaces de un estado vacío conservan su tamaño normal. */
+.lp-empty-state :is(a, button) i {
+    font-size: inherit;
+    color: inherit;
+    margin-bottom: 0;
+}
+
+/* ==========================================
+   TARJETA DE AYUDA (formularios)
+   ========================================== */
+.lp-help-card {
+    background: linear-gradient(160deg, var(--lp-surface), var(--lp-primary-tint));
+}
+
+@media (min-width: 992px) {
+    .lp-help-card {
+        position: sticky;
+        top: 1.5rem;
+    }
+}
+
+.lp-help-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.9rem;
+}
+
+.lp-help-list li {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--lp-body);
+    line-height: 1.45;
+}
+
+.lp-help-list li i {
+    color: var(--lp-primary);
+    font-size: 1.05rem;
+    flex-shrink: 0;
+    margin-top: 0.05rem;
+}
+
+.lp-help-list strong {
+    color: var(--lp-ink);
 }

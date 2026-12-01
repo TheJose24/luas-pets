@@ -22,8 +22,8 @@
             <p class="lp-page-subtitle">Completa los datos de tu mascota para agendar citas y llevar su historial médico.</p>
         </div>
 
-        <div class="row justify-content-center">
-            <div class="col-12 col-lg-8">
+        <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-8 col-xxl-7">
                 <div class="lp-card p-4 p-md-5">
                     <div class="lp-alert lp-alert-danger" th:if="${error}">
                         <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
@@ -105,6 +105,19 @@
                         </div>
                     </form>
                 </div>
+            </div>
+                    <div class="col-12 col-lg-4 col-xxl-5">
+                <aside class="lp-card lp-help-card p-4">
+                    <div class="lp-section-head mb-3">
+                        <span class="lp-section-head-icon"><i class="bi bi-lightbulb"></i></span>
+                        <h2 class="lp-section-title mb-0 align-self-center">Consejos</h2>
+                    </div>
+                    <ul class="lp-help-list">
+                        <li><i class="bi bi-clipboard2-pulse"></i><span>Registra las <strong>alergias</strong> conocidas: el doctor las verá antes de cada consulta.</span></li>
+                        <li><i class="bi bi-speedometer2"></i><span>Un <strong>peso aproximado</strong> está bien; se actualiza en cada visita.</span></li>
+                        <li><i class="bi bi-image"></i><span>La foto es opcional. Si no agregas una, usaremos una imagen según la especie.</span></li>
+                    </ul>
+                </aside>
             </div>
         </div>
     </div>

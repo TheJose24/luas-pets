@@ -15,10 +15,10 @@
     <div th:replace="~{fragments/layout :: topbar('Mi perfil')}"></div>
     <div th:replace="~{fragments/layout :: breadcrumb(null, null, 'Mi perfil')}"></div>
 
-    <div class="container-fluid p-4 pt-2 lp-page-narrow">
+    <div class="container-fluid p-4 pt-2">
         <div class="row g-4">
             <!-- COLUMNA IZQUIERDA: identidad y resumen de seguridad (fija en escritorio) -->
-            <div class="col-12 col-lg-4">
+            <div class="col-12 col-lg-4 col-xxl-3">
                 <div class="lp-profile-aside">
                     <div class="lp-card lp-profile-identity p-4 text-center">
                         <div class="lp-profile-avatar mx-auto mb-3">
@@ -71,8 +71,10 @@
             </div>
 
             <!-- COLUMNA DERECHA: formularios -->
-            <div class="col-12 col-lg-8 d-flex flex-column gap-4">
-                <section class="lp-card p-4 p-md-5" aria-labelledby="tituloDatos">
+            <div class="col-12 col-lg-8 col-xxl-9">
+              <div class="row g-4">
+                <div class="col-12 col-xxl-6">
+                <section class="lp-card lp-profile-section p-4 p-md-5" aria-labelledby="tituloDatos">
                     <div class="lp-section-head">
                         <span class="lp-section-head-icon"><i class="bi bi-person-lines-fill"></i></span>
                         <div>
@@ -88,7 +90,7 @@
                         <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
                     </div>
 
-                    <form th:action="@{/perfil/datos}" method="post" class="needs-validation" novalidate>
+                    <form th:action="@{/perfil/datos}" method="post" class="needs-validation lp-profile-form" novalidate>
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
                                 <label for="nombre" class="form-label fw-medium">Nombres</label>
@@ -128,8 +130,10 @@
                         </div>
                     </form>
                 </section>
+                </div>
 
-                <section class="lp-card p-4 p-md-5" id="seguridad-password" aria-labelledby="tituloPassword">
+                <div class="col-12 col-xxl-6">
+                <section class="lp-card lp-profile-section p-4 p-md-5" id="seguridad-password" aria-labelledby="tituloPassword">
                     <div class="lp-section-head">
                         <span class="lp-section-head-icon"><i class="bi bi-key"></i></span>
                         <div>
@@ -145,9 +149,9 @@
                         <i class="bi bi-exclamation-triangle"></i> <span th:text="${errorPassword}"></span>
                     </div>
 
-                    <form th:action="@{/perfil/password}" method="post" class="needs-validation" novalidate id="formPassword">
+                    <form th:action="@{/perfil/password}" method="post" class="needs-validation lp-profile-form" novalidate id="formPassword">
                         <div class="row g-3">
-                            <div class="col-12 col-md-6">
+                            <div class="col-12">
                                 <label for="passwordActual" class="form-label fw-medium">Contraseña actual</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
@@ -159,7 +163,6 @@
                                     <div class="invalid-feedback">Ingresa tu contraseña actual</div>
                                 </div>
                             </div>
-                            <div class="col-12 d-none d-md-block col-md-6"></div>
                             <div class="col-12 col-md-6">
                                 <label for="passwordNueva" class="form-label fw-medium">Nueva contraseña</label>
                                 <div class="input-group">
@@ -193,7 +196,9 @@
                         </div>
                     </form>
                 </section>
+                </div>
 
+                <div class="col-12">
                 <section class="lp-card p-4 p-md-5" id="seguridad-2fa" aria-labelledby="titulo2fa">
                     <div class="lp-section-head">
                         <span class="lp-section-head-icon"><i class="bi bi-shield-lock"></i></span>
@@ -250,6 +255,8 @@
                         </p>
                     </div>
                 </section>
+                </div>
+              </div>
             </div>
         </div>
     </div>

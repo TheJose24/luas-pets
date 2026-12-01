@@ -87,8 +87,8 @@
             <p class="mb-0 fw-semibold">Todo en orden. No hay alertas pendientes.</p>
         </div>
 
-        <div th:if="${totalAlertas > 0}" class="row row-cols-1 row-cols-lg-3 g-3 mb-4">
-            <div class="col" th:if="${!#lists.isEmpty(productosStockBajo)}">
+        <div th:if="${totalAlertas > 0}" class="row g-3 mb-4">
+            <div class="col-12 col-lg" th:if="${!#lists.isEmpty(productosStockBajo)}">
                 <div class="lp-card p-4 h-100 d-flex flex-column">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0"
@@ -106,7 +106,7 @@
                     <a th:href="@{/admin/productos}" class="lp-btn-soft mt-3 text-center">Gestionar productos</a>
                 </div>
             </div>
-            <div class="col" th:if="${!#lists.isEmpty(citasVencidas)}">
+            <div class="col-12 col-lg" th:if="${!#lists.isEmpty(citasVencidas)}">
                 <div class="lp-card p-4 h-100 d-flex flex-column">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0"
@@ -126,7 +126,7 @@
                     <a th:href="@{/admin/citas}" class="lp-btn-soft mt-3 text-center">Ver todas las citas</a>
                 </div>
             </div>
-            <div class="col" th:if="${!#lists.isEmpty(pedidosPendientesLista)}">
+            <div class="col-12 col-lg" th:if="${!#lists.isEmpty(pedidosPendientesLista)}">
                 <div class="lp-card p-4 h-100 d-flex flex-column">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0"

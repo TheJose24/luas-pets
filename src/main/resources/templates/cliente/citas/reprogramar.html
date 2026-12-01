@@ -22,8 +22,8 @@
             <p class="lp-page-subtitle">Elige una nueva fecha y hora para tu cita.</p>
         </div>
 
-        <div class="row justify-content-center">
-            <div class="col-12 col-lg-8">
+        <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-8 col-xxl-7">
                 <div class="lp-alert lp-alert-danger" th:if="${error}">
                     <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
                 </div>
@@ -65,6 +65,19 @@
                         </div>
                     </form>
                 </div>
+            </div>
+                    <div class="col-12 col-lg-4 col-xxl-5">
+                <aside class="lp-card lp-help-card p-4">
+                    <div class="lp-section-head mb-3">
+                        <span class="lp-section-head-icon"><i class="bi bi-info-circle"></i></span>
+                        <h2 class="lp-section-title mb-0 align-self-center">Al reprogramar</h2>
+                    </div>
+                    <ul class="lp-help-list">
+                        <li><i class="bi bi-hourglass-split"></i><span>La cita vuelve a quedar <strong>Pendiente</strong> hasta que el doctor confirme el nuevo horario.</span></li>
+                        <li><i class="bi bi-clock"></i><span>Horario de atención: <strong>08:00 a 20:00</strong>, en intervalos de 30 minutos.</span></li>
+                        <li><i class="bi bi-calendar-check"></i><span>Elige un horario con al menos 24 horas de anticipación.</span></li>
+                    </ul>
+                </aside>
             </div>
         </div>
     </div>

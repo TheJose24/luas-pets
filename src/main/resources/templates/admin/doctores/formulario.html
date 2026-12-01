@@ -22,8 +22,8 @@
             <p class="lp-page-subtitle">Agrega un nuevo miembro al equipo médico de la clínica.</p>
         </div>
 
-        <div class="row justify-content-center">
-            <div class="col-12 col-lg-8">
+        <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-8 col-xxl-7">
                 <div class="lp-card p-4 p-md-5">
                     <div class="lp-alert lp-alert-danger" th:if="${error}">
                         <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
@@ -89,6 +89,19 @@
                         </div>
                     </form>
                 </div>
+            </div>
+                    <div class="col-12 col-lg-4 col-xxl-5">
+                <aside class="lp-card lp-help-card p-4">
+                    <div class="lp-section-head mb-3">
+                        <span class="lp-section-head-icon"><i class="bi bi-person-badge"></i></span>
+                        <h2 class="lp-section-title mb-0 align-self-center">El nuevo doctor</h2>
+                    </div>
+                    <ul class="lp-help-list">
+                        <li><i class="bi bi-box-arrow-in-right"></i><span>Podrá iniciar sesión con el correo y la contraseña que registres aquí.</span></li>
+                        <li><i class="bi bi-calendar-check"></i><span>Aparecerá de inmediato en la lista de doctores al agendar citas.</span></li>
+                        <li><i class="bi bi-toggle-off"></i><span>Puedes desactivarlo cuando quieras; deja de recibir citas nuevas.</span></li>
+                    </ul>
+                </aside>
             </div>
         </div>
     </div>
