@@ -1,0 +1,129 @@
+/* Selector de horarios y motivos rapidos de agendar/reprogramar cita.
+   Solo lo incluyen cliente/citas/formulario.html y reprogramar.html. */
+
+.lp-horarios {
+    border: 1px solid var(--lp-border);
+    border-radius: 12px;
+    background-color: var(--lp-bg);
+    padding: 14px;
+    min-height: 64px;
+    transition: border-color 0.2s ease;
+}
+
+.lp-horarios.lp-horarios-invalido {
+    border-color: var(--lp-danger);
+}
+
+.lp-horarios-estado {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--lp-body);
+}
+
+.lp-horarios-estado-info {
+    color: var(--lp-primary-dark);
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+.lp-horarios-estado-vacio {
+    color: var(--lp-warning);
+    font-weight: 500;
+}
+
+.lp-horarios-estado-cargando::before {
+    content: "";
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    margin-right: 8px;
+    vertical-align: -2px;
+    border: 2px solid var(--lp-primary-soft);
+    border-top-color: var(--lp-primary);
+    border-radius: 50%;
+    animation: lp-horarios-giro 0.8s linear infinite;
+}
+
+@keyframes lp-horarios-giro {
+    to { transform: rotate(360deg); }
+}
+
+.lp-slot-grupo + .lp-slot-grupo {
+    margin-top: 12px;
+}
+
+.lp-slot-grupo-titulo {
+    margin: 0 0 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--lp-muted);
+}
+
+.lp-slot-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 8px;
+}
+
+.lp-slot {
+    border: 1px solid var(--lp-border);
+    background-color: var(--lp-surface);
+    color: var(--lp-ink);
+    border-radius: 10px;
+    padding: 8px 4px;
+    min-height: 44px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.lp-slot:hover:not(:disabled) {
+    border-color: var(--lp-primary-light);
+    background-color: var(--lp-primary-tint);
+    color: var(--lp-primary-dark);
+}
+
+.lp-slot:focus-visible {
+    outline: 2px solid var(--lp-primary);
+    outline-offset: 2px;
+}
+
+.lp-slot[aria-pressed="true"] {
+    background-color: var(--lp-primary);
+    border-color: var(--lp-primary);
+    color: #ffffff;
+}
+
+.lp-slot:disabled {
+    cursor: not-allowed;
+    background-color: transparent;
+    color: var(--lp-muted);
+    border-style: dashed;
+}
+
+.lp-slot.lp-slot-ocupado:disabled {
+    text-decoration: line-through;
+}
+
+.lp-horarios-error {
+    margin-top: 6px;
+    font-size: 0.875em;
+    color: var(--lp-danger);
+}
+
+.lp-motivo-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.lp-motivo-chips .lp-chip {
+    cursor: pointer;
+    font-size: 0.82rem;
+    padding: 0.3rem 0.8rem;
+}

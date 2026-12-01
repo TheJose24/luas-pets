@@ -3,6 +3,7 @@
 <head>
     <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Agendar cita - Luas Pets</title>
+    <link rel="stylesheet" th:href="@{/css/citas.css}" href="/css/citas.css">
 </head>
 <body>
 
@@ -19,7 +20,7 @@
 
         <div class="mb-4">
             <h1 class="lp-page-title">Agendar nueva cita</h1>
-            <p class="lp-page-subtitle">Elige a tu mascota, un doctor y el horario que prefieras.</p>
+            <p class="lp-page-subtitle">Elige a tu mascota, un doctor, el día y uno de los horarios libres.</p>
         </div>
 
         <div class="row g-4 align-items-start">
@@ -57,23 +58,40 @@
                                     <option value="">Selecciona un doctor</option>
                                     <option th:each="doctor : ${doctores}" th:value="${doctor.id}"
                                         th:selected="${formDoctorId != null and doctor.id == formDoctorId}"
-                                        th:text="${doctor.nombre} + ' ' + ${doctor.apellido}"></option>
+                                        th:text="(${#strings.endsWith(#strings.toLowerCase(doctor.nombre), 'a')} ? 'Dra. ' : 'Dr. ') + ${doctor.nombre} + ' ' + ${doctor.apellido}"></option>
                                 </select>
                                 <div class="invalid-feedback">Selecciona un doctor</div>
                             </div>
-                            <div class="col-12">
-                                <label for="fechaHora" class="form-label fw-medium">Fecha y hora</label>
+                            <div class="col-12 col-md-6">
+                                <label for="fechaCita" class="form-label fw-medium">Fecha</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-white"><i class="bi bi-calendar3"></i></span>
-                                    <input type="datetime-local" class="form-control" id="fechaHora" name="fechaHora" step="1800"
-                                        th:min="${minFechaHora}" th:max="${maxFechaHora}" th:value="${formFechaHora}"
-                                        required />
-                                    <div class="invalid-feedback" id="fechaHoraFeedback">Selecciona una fecha y hora válida (no puede ser en el pasado)</div>
+                                    <input type="date" class="form-control" id="fechaCita"
+                                        th:min="${minFecha}" th:max="${maxFecha}" aria-describedby="fechaCitaAyuda" />
                                 </div>
-                                <div class="form-text">Atendemos todos los días de 08:00 a 20:00. Las citas se agendan en intervalos de 30 minutos, con un mínimo de 24 horas de anticipación.</div>
+                                <div class="form-text" id="fechaCitaAyuda">Desde mañana y hasta 6 meses. Atendemos todos los días.</div>
+                            </div>
+                            <div class="col-12">
+                                <span class="form-label fw-medium d-block" id="horariosLabel">Horario</span>
+                                <div class="lp-horarios" data-horarios role="group" aria-labelledby="horariosLabel"
+                                    th:data-url="@{/cliente/api/citas/disponibilidad}"
+                                    data-doctor="#doctorId" data-fecha="#fechaCita" data-destino="#fechaHora"
+                                    th:data-preseleccion="${formFechaHora}">
+                                    <p class="lp-horarios-estado" data-horarios-estado aria-live="polite">Elige un doctor y una fecha para ver los horarios libres.</p>
+                                    <div data-horarios-grid></div>
+                                </div>
+                                <input type="hidden" id="fechaHora" name="fechaHora" th:value="${formFechaHora}" />
+                                <div class="lp-horarios-error" data-horarios-error hidden>Elige un horario disponible para tu cita.</div>
                             </div>
                             <div class="col-12">
                                 <label for="motivo" class="form-label fw-medium">Motivo</label>
+                                <div class="lp-motivo-chips" data-motivo-chips data-destino="#motivo" aria-label="Motivos frecuentes">
+                                    <button type="button" class="lp-chip" data-texto="Vacunación">Vacunación</button>
+                                    <button type="button" class="lp-chip" data-texto="Control general">Control general</button>
+                                    <button type="button" class="lp-chip" data-texto="Desparasitación">Desparasitación</button>
+                                    <button type="button" class="lp-chip" data-texto="Malestar / enfermedad">Malestar / enfermedad</button>
+                                    <button type="button" class="lp-chip" data-texto="Baño y corte de uñas">Baño y corte de uñas</button>
+                                </div>
                                 <textarea class="form-control" id="motivo" name="motivo" rows="3" maxlength="255" required th:text="${formMotivo}"></textarea>
                                 <div class="invalid-feedback">Describe brevemente el motivo de la cita</div>
                             </div>
@@ -109,44 +127,6 @@
 </div>
 
 <div th:replace="~{fragments/layout :: scripts}"></div>
-<script>
-    (function () {
-        var HORA_APERTURA_MIN = 8 * 60;
-        var HORA_CIERRE_MIN = 20 * 60;
-
-        var form = document.querySelector('form.needs-validation');
-        var fechaHora = document.getElementById('fechaHora');
-        var feedback = document.getElementById('fechaHoraFeedback');
-        if (!form || !fechaHora || !feedback) return;
-
-        function horaEnRango() {
-            if (!fechaHora.value) return true;
-            var partes = fechaHora.value.split('T');
-            if (partes.length < 2) return true;
-            var horaMin = partes[1].split(':');
-            var minutosDelDia = parseInt(horaMin[0], 10) * 60 + parseInt(horaMin[1], 10);
-            return minutosDelDia >= HORA_APERTURA_MIN && minutosDelDia <= HORA_CIERRE_MIN;
-        }
-
-        function validarHora() {
-            if (horaEnRango()) {
-                fechaHora.classList.remove('is-invalid');
-                feedback.textContent = 'Selecciona una fecha y hora válida (no puede ser en el pasado)';
-            } else {
-                fechaHora.classList.add('is-invalid');
-                feedback.textContent = 'La hora debe estar entre las 08:00 y las 20:00.';
-            }
-        }
-
-        fechaHora.addEventListener('input', validarHora);
-        form.addEventListener('submit', function (event) {
-            if (!horaEnRango()) {
-                event.preventDefault();
-                event.stopPropagation();
-                validarHora();
-            }
-        });
-    })();
-</script>
+<script th:src="@{/js/citas-horarios.js}" src="/js/citas-horarios.js"></script>
 </body>
 </html>

@@ -69,6 +69,22 @@
                         <a th:href="@{/doctor/pacientes/{id}(id=${cita.mascota.id})}" class="lp-btn-outline w-100 text-center">
                             <i class="bi bi-folder2-open me-1"></i>Ver expediente completo
                         </a>
+                        <div class="d-flex flex-wrap gap-2 mt-2"
+                            th:with="descCita=${cita.mascota.nombre + ' (' + #temporals.format(cita.fechaHora, 'dd/MM/yyyy HH:mm') + ')'}">
+                            <button type="button" class="lp-btn-outline flex-fill py-2 px-3"
+                                th:if="${cita.fechaHora.isBefore(ahora)}"
+                                data-bs-toggle="modal" data-bs-target="#modalNoAsistio"
+                                th:data-accion="@{/doctor/citas/{id}/no-asistio(id=${cita.id})}"
+                                th:data-descripcion="${descCita}">
+                                <i class="bi bi-person-x me-1"></i>No asistió
+                            </button>
+                            <button type="button" class="lp-btn-danger-outline flex-fill py-2 px-3"
+                                data-bs-toggle="modal" data-bs-target="#modalCancelarCita"
+                                th:data-accion="@{/doctor/citas/{id}/cancelar(id=${cita.id})}"
+                                th:data-descripcion="${descCita}">
+                                <i class="bi bi-x-circle me-1"></i>Cancelar cita
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -127,6 +143,7 @@
     </div>
 </div>
 
+<th:block th:replace="~{fragments/calendario :: modalesCita(false)}"></th:block>
 <div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>
