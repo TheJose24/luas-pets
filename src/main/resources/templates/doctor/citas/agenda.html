@@ -153,6 +153,24 @@
                                                 </div>
                                             </div>
                                         </th:block>
+
+                                        <th:block th:if="${cita.estado.name() == 'PENDIENTE' or cita.estado.name() == 'CONFIRMADA'}"
+                                            th:with="descCita=${cita.mascota.nombre + ' (' + #temporals.format(cita.fechaHora, 'dd/MM/yyyy HH:mm') + ')'},
+                                                     volverCita=${'vista=lista' + queryFiltros + '&page=' + page.number}">
+                                            <button type="button" class="lp-btn-outline btn-sm py-1 px-2"
+                                                th:if="${cita.fechaHora.isBefore(ahora)}"
+                                                data-bs-toggle="modal" data-bs-target="#modalNoAsistio"
+                                                th:data-accion="@{/doctor/citas/{id}/no-asistio(id=${cita.id})}"
+                                                th:data-descripcion="${descCita}" th:data-volver="${volverCita}">
+                                                <i class="bi bi-person-x me-1"></i>No asistió
+                                            </button>
+                                            <button type="button" class="lp-btn-danger-outline btn-sm py-1 px-2"
+                                                data-bs-toggle="modal" data-bs-target="#modalCancelarCita"
+                                                th:data-accion="@{/doctor/citas/{id}/cancelar(id=${cita.id})}"
+                                                th:data-descripcion="${descCita}" th:data-volver="${volverCita}">
+                                                <i class="bi bi-x-circle me-1"></i>Cancelar
+                                            </button>
+                                        </th:block>
                                     </div>
                                 </td>
                             </tr>
@@ -166,6 +184,7 @@
     </div>
 </div>
 
+<th:block th:replace="~{fragments/calendario :: modalesCita(false)}"></th:block>
 <div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>

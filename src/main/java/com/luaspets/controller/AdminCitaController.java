@@ -130,13 +130,38 @@ public class AdminCitaController {
         } catch (BusinessException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
+        return redirigirALista(estado, doctorId, especie, buscar, vista, semana, page);
+    }
 
+    @PostMapping("/{id:[0-9]+}/cancelar")
+    public String cancelar(@PathVariable("id") Long citaId,
+            @RequestParam(required = false) String motivo,
+            @RequestParam(required = false) EstadoCita estado,
+            @RequestParam(required = false) Long doctorId,
+            @RequestParam(required = false) String especie,
+            @RequestParam(required = false) String buscar,
+            @RequestParam(defaultValue = "calendario") String vista,
+            @RequestParam(required = false) String semana,
+            @RequestParam(required = false) Integer page,
+            RedirectAttributes redirectAttributes) {
+        try {
+            citaService.cancelarPorPersonal(citaId, motivo);
+            redirectAttributes.addFlashAttribute("exito", "Cita cancelada. Avisamos al cliente con el motivo indicado.");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return redirigirALista(estado, doctorId, especie, buscar, vista, semana, page);
+    }
+
+    private String redirigirALista(EstadoCita estado, Long doctorId, String especie, String buscar, String vista,
+            String semana, Integer page) {
         String especieNorm = normalizar(especie);
         String buscarNorm = normalizar(buscar);
-        StringBuilder query = new StringBuilder("vista=").append(vista);
+        String vistaSegura = "lista".equals(vista) ? "lista" : "calendario";
+        StringBuilder query = new StringBuilder("vista=").append(vistaSegura);
         query.append(construirQueryFiltros(estado, doctorId, especieNorm, buscarNorm));
         if (semana != null && !semana.isBlank()) {
-            query.append("&semana=").append(semana);
+            query.append("&semana=").append(URLEncoder.encode(semana, StandardCharsets.UTF_8));
         }
         if (page != null) {
             query.append("&page=").append(page);

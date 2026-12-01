@@ -1,9 +1,13 @@
 package com.luaspets.service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,6 +39,19 @@ public class CitaService {
     public static final long MESES_ANTICIPACION_MAXIMA = 6;
     public static final int MINUTOS_POR_TURNO = 30;
     public static final int LONGITUD_MAXIMA_MOTIVO = 255;
+    public static final int LONGITUD_MINIMA_MOTIVO_CANCELACION = 5;
+    public static final String MOTIVO_NO_ASISTIO = "El paciente no asistió";
+
+    // Primer y ultimo turno que ofrece el selector de horarios: una cita dura
+    // un turno de 30 minutos, asi que la ultima empieza a las 19:30 para
+    // terminar a la hora de cierre.
+    private static final LocalTime PRIMER_TURNO = HORA_APERTURA;
+    private static final LocalTime ULTIMO_TURNO = LocalTime.of(19, 30);
+    private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
+
+    /** Un turno del selector de horarios: motivo es null cuando el turno esta libre. */
+    public record HorarioDisponible(String hora, boolean disponible, String motivo) {
+    }
 
     private final CitaRepository citaRepository;
     private final MascotaRepository mascotaRepository;
@@ -167,6 +184,104 @@ public class CitaService {
                     "/doctor/citas");
         } catch (Exception e) {
             log.error("No se pudo notificar al doctor sobre la cancelacion de la cita {}", guardada.getId(), e);
+        }
+
+        return guardada;
+    }
+
+    /**
+     * Turnos de 30 minutos (08:00-19:30) de un doctor para un dia, marcando
+     * como no disponibles los ocupados por otra cita activa (la misma regla
+     * que agendarCita/reprogramarCita: cualquier estado salvo CANCELADA), los
+     * que no respetan las 24 horas de anticipacion y los que pasan del plazo
+     * maximo. excluirCitaId permite que, al reprogramar, el horario actual de
+     * la propia cita no cuente como ocupado.
+     */
+    @Transactional(readOnly = true)
+    public List<HorarioDisponible> consultarDisponibilidad(Long doctorId, LocalDate fecha, Long excluirCitaId) {
+        Usuario doctor = usuarioRepository.findById(doctorId)
+                .filter(u -> u.getRol() == Rol.DOCTOR && Boolean.TRUE.equals(u.getActivo()))
+                .orElseThrow(() -> new BusinessException("El doctor seleccionado no está disponible"));
+        if (fecha == null) {
+            throw new BusinessException("Debes indicar una fecha");
+        }
+
+        Set<LocalDateTime> ocupados = citaRepository
+                .buscarEnRangoPorDoctorConFiltros(doctor.getId(), fecha.atStartOfDay(),
+                        fecha.atTime(LocalTime.MAX), null, null)
+                .stream()
+                .filter(c -> c.getEstado() != EstadoCita.CANCELADA)
+                .filter(c -> excluirCitaId == null || !c.getId().equals(excluirCitaId))
+                .map(Cita::getFechaHora)
+                .collect(Collectors.toSet());
+
+        LocalDateTime ahora = LocalDateTime.now();
+        LocalDateTime minimo = ahora.plusHours(HORAS_ANTICIPACION_MINIMA);
+        LocalDateTime maximo = ahora.plusMonths(MESES_ANTICIPACION_MAXIMA);
+
+        List<HorarioDisponible> horarios = new ArrayList<>();
+        for (LocalTime hora = PRIMER_TURNO; !hora.isAfter(ULTIMO_TURNO); hora = hora.plusMinutes(MINUTOS_POR_TURNO)) {
+            LocalDateTime turno = fecha.atTime(hora);
+            String motivo = null;
+            if (turno.isBefore(minimo)) {
+                motivo = "Pasado";
+            } else if (turno.isAfter(maximo)) {
+                motivo = "Fuera de plazo";
+            } else if (ocupados.contains(turno)) {
+                motivo = "Ocupado";
+            }
+            horarios.add(new HorarioDisponible(hora.format(FORMATO_HORA), motivo == null, motivo));
+        }
+        return horarios;
+    }
+
+    /**
+     * Cancelacion hecha por el doctor o el administrador: exige un motivo,
+     * que se envia al cliente en la notificacion.
+     */
+    @Transactional
+    public Cita cancelarPorPersonal(Long citaId, String motivoCancelacion) {
+        Cita cita = buscarPorId(citaId);
+        validarCancelablePorPersonal(cita);
+        String motivo = motivoCancelacion == null ? "" : motivoCancelacion.trim();
+        if (motivo.length() < LONGITUD_MINIMA_MOTIVO_CANCELACION || motivo.length() > LONGITUD_MAXIMA_MOTIVO) {
+            throw new BusinessException("El motivo de la cancelación debe tener entre "
+                    + LONGITUD_MINIMA_MOTIVO_CANCELACION + " y " + LONGITUD_MAXIMA_MOTIVO + " caracteres");
+        }
+        return cancelarYNotificarCliente(cita, "Tu cita fue cancelada", motivo);
+    }
+
+    /**
+     * El paciente no se presento: la cita (ya vencida) se cierra como
+     * CANCELADA con un motivo fijo, sin necesitar un estado nuevo.
+     */
+    @Transactional
+    public Cita marcarNoAsistio(Long citaId) {
+        Cita cita = buscarPorId(citaId);
+        validarCancelablePorPersonal(cita);
+        if (!cita.getFechaHora().isBefore(LocalDateTime.now())) {
+            throw new BusinessException("Solo puedes marcar como no asistida una cita cuya hora ya pasó");
+        }
+        return cancelarYNotificarCliente(cita, "Registramos tu inasistencia", MOTIVO_NO_ASISTIO);
+    }
+
+    private void validarCancelablePorPersonal(Cita cita) {
+        if (cita.getEstado() != EstadoCita.PENDIENTE && cita.getEstado() != EstadoCita.CONFIRMADA) {
+            throw new BusinessException("Solo se pueden cancelar citas pendientes o confirmadas");
+        }
+    }
+
+    private Cita cancelarYNotificarCliente(Cita cita, String titulo, String motivo) {
+        cita.setEstado(EstadoCita.CANCELADA);
+        Cita guardada = citaRepository.save(cita);
+
+        try {
+            notificacionService.crear(guardada.getMascota().getCliente(), TipoNotificacion.CITA_CANCELADA, titulo,
+                    "La cita de " + guardada.getMascota().getNombre() + " del "
+                            + guardada.getFechaHora().format(FORMATO_FECHA) + " fue cancelada. Motivo: " + motivo,
+                    "/cliente/citas");
+        } catch (Exception e) {
+            log.error("No se pudo notificar al cliente sobre la cancelacion de la cita {}", guardada.getId(), e);
         }
 
         return guardada;
