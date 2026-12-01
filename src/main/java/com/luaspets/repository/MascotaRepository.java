@@ -19,6 +19,14 @@ public interface MascotaRepository extends JpaRepository<Mascota, Long> {
 
     List<Mascota> findByClienteId(Long clienteId);
 
+    // Mascotas visibles para el cliente: las dadas de baja (INACTIVO) se ocultan
+    // pero se conservan con su historial clínico.
+    List<Mascota> findByClienteIdAndEstadoNotOrderById(Long clienteId, EstadoMascota estado);
+
+    long countByClienteIdAndEstadoNot(Long clienteId, EstadoMascota estado);
+
+    List<Mascota> findTop2ByClienteIdAndEstadoNotOrderById(Long clienteId, EstadoMascota estado);
+
     // Dashboard del cliente: reemplaza mascotaService.listarPorCliente(...).size().
     long countByClienteId(Long clienteId);
 

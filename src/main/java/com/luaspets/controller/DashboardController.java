@@ -21,6 +21,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.luaspets.dto.ActividadItem;
+import com.luaspets.model.EstadoMascota;
 import com.luaspets.model.Cita;
 import com.luaspets.model.EstadoCita;
 import com.luaspets.model.EstadoPedido;
@@ -77,8 +78,8 @@ public class DashboardController {
         // se ve en /cliente/mascotas); totalMascotas es un conteo aparte, no
         // mascotas.size(), para no tener que traer todas las filas solo para
         // contarlas.
-        model.addAttribute("mascotas", mascotaRepository.findTop2ByClienteIdOrderById(clienteId));
-        model.addAttribute("totalMascotas", mascotaRepository.countByClienteId(clienteId));
+        model.addAttribute("mascotas", mascotaRepository.findTop2ByClienteIdAndEstadoNotOrderById(clienteId, EstadoMascota.INACTIVO));
+        model.addAttribute("totalMascotas", mascotaRepository.countByClienteIdAndEstadoNot(clienteId, EstadoMascota.INACTIVO));
 
         LocalDateTime ahora = LocalDateTime.now();
 

@@ -56,3 +56,6 @@ build/
 
 # Evidencias generadas de pruebas
 /evidence/
+
+# Fotos subidas en desarrollo local
+/uploads/

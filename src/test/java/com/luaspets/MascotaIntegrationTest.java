@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -89,7 +90,7 @@ class MascotaIntegrationTest {
                         .param("raza", "Mestizo")
                         .param("peso", "12.5"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/cliente/mascotas?exito"));
+                .andExpect(redirectedUrlPattern("/cliente/mascotas/*?nueva"));
 
         Usuario cliente = usuarioRepository.findByEmail("dueño.mascota@test.com").orElseThrow();
         List<Mascota> mascotas = mascotaRepository.findByClienteId(cliente.getId());
@@ -147,7 +148,7 @@ class MascotaIntegrationTest {
                         .param("nombre", "Robada")
                         .param("especie", "Gato"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/cliente/mascotas?exito"));
+                .andExpect(redirectedUrlPattern("/cliente/mascotas/*?nueva"));
 
         Mascota intacta = mascotaRepository.findWithClienteById(mascotaVictima.getId()).orElseThrow();
         assertThat(intacta.getNombre()).isEqualTo("Firulais");

@@ -49,8 +49,12 @@ public class ProductoService {
         return productoRepository.findByNombreContainingIgnoreCaseAndActivoTrue(nombre);
     }
 
+    /**
+     * Actualiza el producto. La imagen solo cambia si {@code datos} trae una nueva.
+     * @return la URL de la imagen reemplazada (para borrarla del disco), o null.
+     */
     @Transactional
-    public Producto actualizarProducto(Long id, Producto datos) {
+    public String actualizarProducto(Long id, Producto datos) {
         Producto producto = buscarPorId(id);
         validarDatos(datos);
         producto.setNombre(datos.getNombre());
@@ -58,8 +62,13 @@ public class ProductoService {
         producto.setPrecio(datos.getPrecio());
         producto.setStock(datos.getStock());
         producto.setCategoria(datos.getCategoria());
-        producto.setImagenUrl(datos.getImagenUrl());
-        return productoRepository.save(producto);
+        String anterior = null;
+        if (datos.getImagenUrl() != null) {
+            anterior = producto.getImagenUrl();
+            producto.setImagenUrl(datos.getImagenUrl());
+        }
+        productoRepository.save(producto);
+        return anterior;
     }
 
     @Transactional

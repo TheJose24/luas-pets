@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.luaspets.dto.ConsultaExpediente;
 import com.luaspets.dto.ExpedienteMascota;
@@ -28,6 +30,7 @@ import com.luaspets.model.HistorialMedico;
 import com.luaspets.model.Mascota;
 import com.luaspets.security.CustomUserDetails;
 import com.luaspets.service.CitaService;
+import com.luaspets.service.ImagenStorageService;
 import com.luaspets.service.ExpedientePdfService;
 import com.luaspets.service.ExpedienteService;
 import com.luaspets.service.HistorialMedicoService;
@@ -42,10 +45,12 @@ public class MascotaController {
     private final HistorialMedicoService historialMedicoService;
     private final ExpedienteService expedienteService;
     private final ExpedientePdfService expedientePdfService;
+    private final ImagenStorageService imagenStorageService;
 
     public MascotaController(MascotaService mascotaService, CitaService citaService,
             HistorialMedicoService historialMedicoService, ExpedienteService expedienteService,
-            ExpedientePdfService expedientePdfService) {
+            ExpedientePdfService expedientePdfService, ImagenStorageService imagenStorageService) {
+        this.imagenStorageService = imagenStorageService;
         this.mascotaService = mascotaService;
         this.citaService = citaService;
         this.historialMedicoService = historialMedicoService;
@@ -63,6 +68,7 @@ public class MascotaController {
     @GetMapping("/nueva")
     public String nuevaForm(Model model) {
         model.addAttribute("mascota", new Mascota());
+        model.addAttribute("esEdicion", false);
         return "cliente/mascotas/formulario";
     }
 
@@ -71,21 +77,68 @@ public class MascotaController {
     // o estado.
     @InitBinder("mascota")
     public void camposMascota(WebDataBinder binder) {
-        binder.setAllowedFields("nombre", "especie", "raza", "sexo", "fechaNacimiento", "peso", "alergias",
-                "fotoUrl");
+        // La foto llega como archivo aparte ("foto"); fotoUrl nunca se acepta del formulario.
+        binder.setAllowedFields("nombre", "especie", "raza", "sexo", "fechaNacimiento", "peso", "alergias");
     }
 
     @PostMapping("/nueva")
-    public String nueva(@ModelAttribute Mascota mascota, @AuthenticationPrincipal CustomUserDetails userDetails,
-            Model model) {
+    public String nueva(@ModelAttribute Mascota mascota,
+            @RequestParam(value = "foto", required = false) MultipartFile foto,
+            @AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
         Long clienteId = userDetails.getUsuario().getId();
+        String fotoGuardada = null;
+        Mascota creada;
         try {
-            mascotaService.registrarMascota(mascota, clienteId);
+            fotoGuardada = imagenStorageService.guardar(foto, "mascotas");
+            mascota.setFotoUrl(fotoGuardada);
+            creada = mascotaService.registrarMascota(mascota, clienteId);
         } catch (BusinessException e) {
+            imagenStorageService.eliminar(fotoGuardada);
+            mascota.setFotoUrl(null);
             model.addAttribute("error", e.getMessage());
+            model.addAttribute("esEdicion", false);
             return "cliente/mascotas/formulario";
         }
-        return "redirect:/cliente/mascotas?exito";
+        // Lleva al perfil recién creado, con el siguiente paso sugerido (agendar).
+        return "redirect:/cliente/mascotas/" + creada.getId() + "?nueva";
+    }
+
+    @GetMapping("/{id:[0-9]+}/editar")
+    public String editarForm(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails userDetails,
+            Model model) {
+        model.addAttribute("mascota", buscarMascotaDelClienteLogueado(id, userDetails));
+        model.addAttribute("esEdicion", true);
+        return "cliente/mascotas/formulario";
+    }
+
+    @PostMapping("/{id:[0-9]+}/editar")
+    public String editar(@PathVariable Long id, @ModelAttribute Mascota mascota,
+            @RequestParam(value = "foto", required = false) MultipartFile foto,
+            @RequestParam(value = "quitarFoto", defaultValue = "false") boolean quitarFoto,
+            @AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
+        Long clienteId = userDetails.getUsuario().getId();
+        String fotoGuardada = null;
+        try {
+            fotoGuardada = imagenStorageService.guardar(foto, "mascotas");
+            String anterior = mascotaService.actualizarMascota(id, clienteId, mascota, fotoGuardada, quitarFoto);
+            imagenStorageService.eliminar(anterior);
+        } catch (BusinessException e) {
+            imagenStorageService.eliminar(fotoGuardada);
+            Mascota actual = buscarMascotaDelClienteLogueado(id, userDetails);
+            mascota.setId(id);
+            mascota.setFotoUrl(actual.getFotoUrl());
+            model.addAttribute("mascota", mascota);
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("esEdicion", true);
+            return "cliente/mascotas/formulario";
+        }
+        return "redirect:/cliente/mascotas/" + id + "?actualizada";
+    }
+
+    @PostMapping("/{id:[0-9]+}/baja")
+    public String darDeBaja(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails userDetails) {
+        mascotaService.darDeBaja(id, userDetails.getUsuario().getId());
+        return "redirect:/cliente/mascotas?baja";
     }
 
     @GetMapping("/{id:[0-9]+}")
