@@ -84,7 +84,7 @@
                     <div class="flex-grow-1">
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                             <span class="lp-badge" style="background-color: rgba(255,255,255,0.25); color: #ffffff;"
-                                th:text="${proximaCita.estado}">Estado</span>
+                                th:text="${proximaCita.estado.etiqueta}">Estado</span>
                             <span style="color: #ffffff;">
                                 <i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(proximaCita.fechaHora, 'dd/MM/yyyy HH:mm')}">Fecha</span>
                             </span>
@@ -172,7 +172,7 @@
                                         th:classappend="${cita.estado.name() == 'PENDIENTE'} ? 'lp-badge-warning' :
                                                          (${cita.estado.name() == 'CONFIRMADA'} ? 'lp-badge-info' :
                                                          (${cita.estado.name() == 'ATENDIDA'} ? 'lp-badge-success' : 'lp-badge-secondary'))"
-                                        th:text="${cita.estado}">Estado</span>
+                                        th:text="${cita.estado.etiqueta}">Estado</span>
                                 </div>
                                 <p class="lp-agenda-meta mb-0"
                                     th:text="${cita.mascota.especie} + ' · ' + ${cita.mascota.raza} + ' · Dueño: ' + ${cita.mascota.cliente.nombre}">

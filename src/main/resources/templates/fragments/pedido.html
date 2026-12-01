@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ============================================
+     LINEA DE TIEMPO DEL PEDIDO
+     Pendiente -> Confirmado -> Entregado, o Pendiente -> Cancelado.
+     ============================================ -->
+<ol th:fragment="timeline(estado)" class="lp-order-steps"
+    th:with="cancelado=${estado.name() == 'CANCELADO'}, actual=${estado.ordinal()}"
+    aria-label="Progreso del pedido">
+    <li class="lp-order-step"
+        th:classappend="${cancelado or actual > 0} ? 'is-done' : 'is-current'"
+        th:attr="aria-current=${!cancelado and actual == 0} ? 'step' : null">
+        <span class="lp-order-step-dot"><i class="bi bi-receipt"></i></span>
+        <span class="lp-order-step-text">
+            <strong>Pendiente</strong>
+            <small>Recibimos tu pedido</small>
+        </span>
+    </li>
+    <li class="lp-order-step" th:unless="${cancelado}"
+        th:classappend="${actual > 1} ? 'is-done' : (${actual == 1} ? 'is-current' : '')"
+        th:attr="aria-current=${actual == 1} ? 'step' : null">
+        <span class="lp-order-step-dot"><i class="bi bi-box-seam"></i></span>
+        <span class="lp-order-step-text">
+            <strong>Confirmado</strong>
+            <small>Lo estamos preparando</small>
+        </span>
+    </li>
+    <li class="lp-order-step" th:unless="${cancelado}"
+        th:classappend="${actual == 2} ? 'is-done is-current' : ''"
+        th:attr="aria-current=${actual == 2} ? 'step' : null">
+        <span class="lp-order-step-dot"><i class="bi bi-bag-check"></i></span>
+        <span class="lp-order-step-text">
+            <strong>Entregado</strong>
+            <small>Recogido en la clínica</small>
+        </span>
+    </li>
+    <li class="lp-order-step is-cancelled is-current" th:if="${cancelado}" aria-current="step">
+        <span class="lp-order-step-dot"><i class="bi bi-x-lg"></i></span>
+        <span class="lp-order-step-text">
+            <strong>Cancelado</strong>
+            <small>Sin cobro; el stock fue devuelto</small>
+        </span>
+    </li>
+</ol>
+
+</body>
+</html>

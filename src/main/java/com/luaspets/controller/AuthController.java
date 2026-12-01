@@ -47,6 +47,13 @@ public class AuthController {
         return "login";
     }
 
+    // Recuperacion asistida: la app no envia correos, asi que se explica como
+    // pedir al personal que restablezca el acceso (ver AdminClienteController).
+    @GetMapping("/recuperar")
+    public String recuperar() {
+        return "recuperar";
+    }
+
     @GetMapping("/registro")
     public String registroForm(Model model) {
         model.addAttribute("usuario", new Usuario());

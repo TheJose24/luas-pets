@@ -2,15 +2,15 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
-    <title>Nuevo doctor - Luas Pets</title>
+    <title th:text="${modoEdicion} ? 'Editar doctor - Luas Pets' : 'Nuevo doctor - Luas Pets'">Nuevo doctor - Luas Pets</title>
 </head>
 <body>
 
 <div th:replace="~{fragments/layout :: sidebar('admin', 'doctores')}"></div>
 
-<div class="lp-main">
-    <div th:replace="~{fragments/layout :: topbar('Registrar nuevo doctor')}"></div>
-    <div th:replace="~{fragments/layout :: breadcrumb('Doctores', '/admin/doctores', 'Nuevo doctor')}"></div>
+<div class="lp-main" th:with="edicion=${modoEdicion != null and modoEdicion}">
+    <div th:replace="~{fragments/layout :: topbar(${edicion} ? 'Editar doctor' : 'Registrar nuevo doctor')}"></div>
+    <div th:replace="~{fragments/layout :: breadcrumb('Doctores', '/admin/doctores', ${edicion} ? 'Editar doctor' : 'Nuevo doctor')}"></div>
 
     <div class="container-fluid p-4 pt-2">
         <a th:href="@{/admin/doctores}" class="lp-btn-outline mb-3 d-inline-block">
@@ -18,8 +18,8 @@
         </a>
 
         <div class="mb-4">
-            <h1 class="lp-page-title">Registrar nuevo doctor</h1>
-            <p class="lp-page-subtitle">Agrega un nuevo miembro al equipo médico de la clínica.</p>
+            <h1 class="lp-page-title" th:text="${edicion} ? 'Editar doctor' : 'Registrar nuevo doctor'">Registrar nuevo doctor</h1>
+            <p class="lp-page-subtitle" th:text="${edicion} ? 'Actualiza los datos de contacto del doctor.' : 'Agrega un nuevo miembro al equipo médico de la clínica.'">Agrega un nuevo miembro al equipo médico de la clínica.</p>
         </div>
 
         <div class="row g-4 align-items-start">
@@ -29,7 +29,8 @@
                         <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
                     </div>
 
-                    <form th:action="@{/admin/doctores/nuevo}" th:object="${doctor}" method="post"
+                    <form th:action="${edicion} ? @{/admin/doctores/{id}/editar(id=${doctor.id})} : @{/admin/doctores/nuevo}"
+                        th:object="${doctor}" method="post"
                         class="needs-validation" novalidate>
 
                         <div class="row g-3">
@@ -53,26 +54,28 @@
                                 <label for="email" class="form-label fw-medium">Email</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
-                                    <input type="email" class="form-control" id="email" th:field="*{email}" required />
+                                    <input type="email" class="form-control" id="email" th:field="*{email}" required
+                                        th:readonly="${edicion}" th:attr="aria-describedby=${edicion} ? 'emailAyuda' : null" />
                                     <div class="invalid-feedback">Ingresa un correo válido</div>
                                 </div>
+                                <div class="form-text" id="emailAyuda" th:if="${edicion}">El correo es su usuario de acceso y no se puede cambiar.</div>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label for="password" class="form-label fw-medium">Contraseña</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
                                     <input type="password" class="form-control" id="password" th:field="*{password}"
-                                        minlength="8" required />
+                                        minlength="8" th:required="${!edicion}" autocomplete="new-password" />
                                     <div class="invalid-feedback">La contraseña debe tener al menos 8 caracteres</div>
                                 </div>
-                                <div class="form-text">Debe contener al menos 8 caracteres.</div>
+                                <div class="form-text" th:text="${edicion} ? 'Déjala en blanco para conservar la actual. Si la cambias, se cerrarán sus sesiones abiertas.' : 'Debe contener al menos 8 caracteres.'">Debe contener al menos 8 caracteres.</div>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label for="telefono" class="form-label fw-medium">Teléfono</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-white"><i class="bi bi-telephone"></i></span>
-                                    <input type="text" class="form-control" id="telefono" th:field="*{telefono}"
-                                        pattern="[0-9]{9}" />
+                                    <input type="tel" class="form-control" id="telefono" th:field="*{telefono}"
+                                        inputmode="numeric" maxlength="9" pattern="[0-9]{9}" placeholder="987654321" />
                                     <div class="invalid-feedback">Ingresa un teléfono válido de 9 dígitos</div>
                                 </div>
                                 <div class="form-text">9 dígitos, sin espacios</div>
@@ -84,7 +87,7 @@
                                 <i class="bi bi-arrow-left me-1"></i>Volver
                             </a>
                             <button type="submit" class="lp-btn-primary border-0">
-                                <i class="bi bi-check-lg me-1"></i>Registrar doctor
+                                <i class="bi bi-check-lg me-1"></i><span th:text="${edicion} ? 'Guardar cambios' : 'Registrar doctor'">Registrar doctor</span>
                             </button>
                         </div>
                     </form>
@@ -94,9 +97,14 @@
                 <aside class="lp-card lp-help-card p-4">
                     <div class="lp-section-head mb-3">
                         <span class="lp-section-head-icon"><i class="bi bi-person-badge"></i></span>
-                        <h2 class="lp-section-title mb-0 align-self-center">El nuevo doctor</h2>
+                        <h2 class="lp-section-title mb-0 align-self-center" th:text="${edicion} ? 'Al editar' : 'El nuevo doctor'">El nuevo doctor</h2>
                     </div>
-                    <ul class="lp-help-list">
+                    <ul class="lp-help-list" th:if="${edicion}">
+                        <li><i class="bi bi-person-check"></i><span>Los cambios se reflejan de inmediato en la agenda y en las citas.</span></li>
+                        <li><i class="bi bi-envelope-lock"></i><span>El correo no cambia: es el usuario con el que inicia sesión.</span></li>
+                        <li><i class="bi bi-key"></i><span>Si olvidó su contraseña, usa <strong>Restablecer contraseña</strong> en la lista de doctores.</span></li>
+                    </ul>
+                    <ul class="lp-help-list" th:unless="${edicion}">
                         <li><i class="bi bi-box-arrow-in-right"></i><span>Podrá iniciar sesión con el correo y la contraseña que registres aquí.</span></li>
                         <li><i class="bi bi-calendar-check"></i><span>Aparecerá de inmediato en la lista de doctores al agendar citas.</span></li>
                         <li><i class="bi bi-toggle-off"></i><span>Puedes desactivarlo cuando quieras; deja de recibir citas nuevas.</span></li>

@@ -3,6 +3,7 @@ package com.luaspets.service;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -58,7 +59,7 @@ public class UsuarioService {
         try {
             notificacionService.notificarAdmins(TipoNotificacion.CLIENTE_NUEVO, "Nuevo cliente registrado",
                     guardado.getNombre() + " " + guardado.getApellido() + " creó una cuenta.",
-                    "/admin/mascotas");
+                    "/admin/clientes");
         } catch (Exception e) {
             log.error("No se pudo notificar a los admins sobre el nuevo cliente {}", guardado.getId(), e);
         }
@@ -155,5 +156,71 @@ public class UsuarioService {
         // La entidad bloqueada ya esta gestionada; Hibernate persiste ambos cambios
         // al cerrar la transaccion sin volver a fusionar sus colecciones.
         return usuario;
+    }
+
+    /**
+     * Edicion de un doctor desde el panel admin: solo nombre, apellido y
+     * telefono. El email nunca cambia; la contraseña solo si se envia una
+     * nueva (vacia = conservar la actual). Cambiarla incrementa securityVersion
+     * para cerrar las sesiones abiertas del doctor.
+     */
+    @Transactional
+    public Usuario actualizarDoctor(Long doctorId, String nombre, String apellido, String telefono,
+            String passwordNueva) {
+        Usuario doctor = usuarioRepository.findById(doctorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor no encontrado con id: " + doctorId));
+        if (doctor.getRol() != Rol.DOCTOR) {
+            throw new ResourceNotFoundException("Doctor no encontrado con id: " + doctorId);
+        }
+        if (nombre == null || nombre.isBlank() || apellido == null || apellido.isBlank()) {
+            throw new BusinessException("El nombre y el apellido son obligatorios");
+        }
+        String telefonoLimpio = telefono == null ? "" : telefono.replaceAll("\\D", "");
+        if (!telefonoLimpio.isEmpty() && telefonoLimpio.length() != 9) {
+            throw new BusinessException("El teléfono debe tener 9 dígitos");
+        }
+        doctor.setNombre(nombre.trim());
+        doctor.setApellido(apellido.trim());
+        doctor.setTelefono(telefonoLimpio.isEmpty() ? null : telefonoLimpio);
+        if (passwordNueva != null && !passwordNueva.isEmpty()) {
+            if (passwordNueva.length() < 8) {
+                throw new BusinessException("La contraseña debe tener al menos 8 caracteres");
+            }
+            doctor.setPassword(passwordEncoder.encode(passwordNueva));
+            doctor.setSecurityVersion(doctor.getSecurityVersion() + 1);
+        }
+        return usuarioRepository.save(doctor);
+    }
+
+    /**
+     * Restablecimiento asistido por el personal (no hay correo saliente): genera
+     * una contraseña temporal aleatoria de 10 caracteres, la guarda cifrada y
+     * la devuelve UNA sola vez para mostrarla al admin. Incrementa
+     * securityVersion, lo que invalida las sesiones abiertas del usuario (ver
+     * MfaGuardFilter). Solo aplica a clientes y doctores, nunca a otro admin.
+     */
+    @Transactional
+    public String restablecerPassword(Long usuarioId, Rol rolEsperado) {
+        Usuario usuario = usuarioRepository.findByIdForUpdate(usuarioId)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con id: " + usuarioId));
+        if (rolEsperado == Rol.ADMIN || usuario.getRol() != rolEsperado) {
+            throw new BusinessException("Solo se puede restablecer la contraseña de clientes y doctores");
+        }
+        String temporal = generarPasswordTemporal();
+        usuario.setPassword(passwordEncoder.encode(temporal));
+        usuario.setSecurityVersion(usuario.getSecurityVersion() + 1);
+        return temporal;
+    }
+
+    // Sin caracteres ambiguos (0/O, 1/l/I) para dictarla en voz alta en el stand.
+    private static final String ALFABETO_TEMPORAL = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    private String generarPasswordTemporal() {
+        StringBuilder sb = new StringBuilder(10);
+        for (int i = 0; i < 10; i++) {
+            sb.append(ALFABETO_TEMPORAL.charAt(RANDOM.nextInt(ALFABETO_TEMPORAL.length())));
+        }
+        return sb.toString();
     }
 }

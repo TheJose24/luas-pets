@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
+    <title>Clientes - Luas Pets</title>
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('admin', 'clientes')}"></div>
+
+<div class="lp-main">
+    <div th:replace="~{fragments/layout :: topbar('Clientes')}"></div>
+    <div th:replace="~{fragments/layout :: breadcrumb(null, null, 'Clientes')}"></div>
+
+    <div class="container-fluid p-4 pt-2">
+        <div class="d-flex flex-column flex-md-row justify-content-md-between align-items-md-center gap-3 mb-4">
+            <div>
+                <h1 class="lp-page-title">Clientes</h1>
+                <p class="lp-page-subtitle">Busca a un cliente y restablece su acceso si olvidó su contraseña.</p>
+            </div>
+            <div class="flex-shrink-0" style="min-width: min(100%, 280px);">
+                <label for="buscarCliente" class="visually-hidden">Buscar cliente</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="search" class="form-control" id="buscarCliente"
+                        placeholder="Nombre, correo o teléfono" autocomplete="off" />
+                </div>
+            </div>
+        </div>
+
+        <div class="lp-alert lp-alert-danger" th:if="${error}">
+            <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+        </div>
+        <div th:replace="~{fragments/acceso :: passwordTemporal}"></div>
+
+        <div th:if="${#lists.isEmpty(clientes)}" class="lp-card lp-empty-state">
+            <i class="bi bi-people"></i>
+            <h5 class="fw-bold mb-1">Aún no hay clientes registrados</h5>
+            <p class="mb-0">Aparecerán aquí en cuanto creen su cuenta.</p>
+        </div>
+
+        <div class="lp-card p-0" th:unless="${#lists.isEmpty(clientes)}">
+            <div class="table-responsive">
+                <table class="lp-table mb-0">
+                    <thead>
+                        <tr>
+                            <th><i class="bi bi-person me-1"></i>Cliente</th>
+                            <th><i class="bi bi-envelope me-1"></i>Email</th>
+                            <th>Teléfono</th>
+                            <th><i class="bi bi-calendar3 me-1"></i>Registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="cliente : ${clientes}" class="lp-fila-cliente"
+                            th:attr="data-buscar=${#strings.toLowerCase(cliente.nombre + ' ' + cliente.apellido + ' ' + cliente.email + ' ' + (cliente.telefono ?: ''))}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="lp-avatar" th:text="${#strings.substring(cliente.nombre, 0, 1)}">C</span>
+                                    <span class="fw-semibold" th:text="${cliente.nombre} + ' ' + ${cliente.apellido}">Nombre</span>
+                                </div>
+                            </td>
+                            <td th:text="${cliente.email}">Email</td>
+                            <td th:text="${cliente.telefono} ?: '—'">Teléfono</td>
+                            <td th:text="${#temporals.format(cliente.fechaRegistro, 'dd/MM/yyyy HH:mm')}">Fecha</td>
+                            <td>
+                                <th:block th:replace="~{fragments/acceso :: restablecer(${cliente.id}, ${cliente.nombre + ' ' + cliente.apellido}, '/admin/clientes/' + ${cliente.id} + '/restablecer-password')}"></th:block>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-center small py-3 mb-0 d-none" id="sinResultadosClientes" style="color: var(--lp-muted);">
+                Ningún cliente coincide con la búsqueda.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script>
+    (function () {
+        var input = document.getElementById('buscarCliente');
+        var vacio = document.getElementById('sinResultadosClientes');
+        if (!input) {
+            return;
+        }
+        input.addEventListener('input', function () {
+            var q = input.value.trim().toLowerCase();
+            var visibles = 0;
+            document.querySelectorAll('.lp-fila-cliente').forEach(function (fila) {
+                var coincide = !q || (fila.getAttribute('data-buscar') || '').indexOf(q) !== -1;
+                fila.classList.toggle('d-none', !coincide);
+                if (coincide) {
+                    visibles++;
+                }
+            });
+            if (vacio) {
+                vacio.classList.toggle('d-none', visibles > 0);
+            }
+        });
+    })();
+</script>
+</body>
+</html>

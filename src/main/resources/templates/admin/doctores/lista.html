@@ -26,6 +26,13 @@
         <div class="lp-alert lp-alert-success" th:if="${param.exito}">
             <i class="bi bi-check-circle"></i> Doctor registrado correctamente
         </div>
+        <div class="lp-alert lp-alert-success" th:if="${exito}">
+            <i class="bi bi-check-circle"></i> <span th:text="${exito}"></span>
+        </div>
+        <div class="lp-alert lp-alert-danger" th:if="${error}">
+            <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+        </div>
+        <div th:replace="~{fragments/acceso :: passwordTemporal}"></div>
 
         <div th:if="${#lists.isEmpty(doctores)}" class="lp-card lp-empty-state">
             <i class="bi bi-people"></i>
@@ -65,6 +72,11 @@
                                     th:text="${doctor.activo} ? 'Activo' : 'Inactivo'">Estado</span>
                             </td>
                             <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                <a th:href="@{/admin/doctores/{id}/editar(id=${doctor.id})}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil me-1"></i>Editar
+                                </a>
+                                <th:block th:replace="~{fragments/acceso :: restablecer(${doctor.id}, ${doctor.nombre + ' ' + doctor.apellido}, '/admin/doctores/' + ${doctor.id} + '/restablecer-password')}"></th:block>
                                 <th:block th:if="${doctor.activo}">
                                     <form th:id="|formDesactivarDoctor${doctor.id}|"
                                         th:action="@{/admin/doctores/{id}/desactivar(id=${doctor.id})}" method="post" class="d-none">
@@ -101,6 +113,7 @@
                                         <i class="bi bi-check-circle me-1"></i>Activar
                                     </button>
                                 </form>
+                                </div>
                             </td>
                         </tr>
                     </tbody>

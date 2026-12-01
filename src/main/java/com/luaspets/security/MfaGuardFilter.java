@@ -19,7 +19,7 @@ public class MfaGuardFilter extends OncePerRequestFilter {
         this.users = users;
     }
     private static final Set<String> PUBLIC =
-        Set.of("/", "/login", "/registro", "/health", "/error", "/logout",
+        Set.of("/", "/login", "/registro", "/recuperar", "/health", "/error", "/logout",
             "/manifest.webmanifest", "/sw.js", "/offline.html");
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
