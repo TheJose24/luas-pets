@@ -219,6 +219,10 @@ class DashboardEquivalenciaTest {
         crearCita(mascotaA, doctorActivo, ahora.minusDays(1), EstadoCita.PENDIENTE, ahora.minusDays(2));
         // Cita atendida antigua para actividad reciente / conteos globales.
         crearCita(mascotaB, doctorActivo, ahora.minusDays(20), EstadoCita.ATENDIDA, ahora.minusDays(21));
+        // Ultima noche del mes anterior: si la base de datos y la JVM usaran zonas
+        // horarias distintas, esta cita se contaria en el mes siguiente.
+        crearCita(mascotaB, doctorActivo, YearMonth.now().minusMonths(1).atEndOfMonth().atTime(19, 30),
+                EstadoCita.ATENDIDA, ahora.minusDays(40));
 
         Producto productoBajo1 = crearProducto(marcador + "-Bajo1", 2, true);
         Producto productoBajo2 = crearProducto(marcador + "-Bajo2", 5, true);
