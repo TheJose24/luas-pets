@@ -116,6 +116,16 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<!-- La app fija America/Lima en un PostConstruct, cuando H2 ya capturó la
+					     zona de la JVM. En un CI en UTC eso desplazaba 5 h las fechas guardadas;
+					     aquí la zona queda fijada antes de abrir cualquier conexión. -->
+					<argLine>-Duser.timezone=America/Lima</argLine>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
 
