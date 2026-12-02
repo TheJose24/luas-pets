@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -59,6 +60,14 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     // "detalles" en el grafo por la misma razon de arriba.
     @EntityGraph(attributePaths = {"cliente"})
     List<Pedido> findTop8ByOrderByFechaDesc();
+
+    // Cancelacion atomica: solo pasa a CANCELADO si en la base sigue PENDIENTE.
+    // Devuelve 0 si otra peticion (doble clic, admin y cliente a la vez) ya lo
+    // cambio, para no devolver el stock dos veces.
+    @Modifying
+    @Query("UPDATE Pedido p SET p.estado = com.luaspets.model.EstadoPedido.CANCELADO "
+            + "WHERE p.id = :id AND p.estado = com.luaspets.model.EstadoPedido.PENDIENTE")
+    int cancelarSiPendiente(@Param("id") Long id);
 
     // Dashboard del cliente: totalPedidos.
     long countByClienteId(Long clienteId);

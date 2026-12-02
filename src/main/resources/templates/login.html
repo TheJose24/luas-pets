@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Iniciar sesión - Luas Pets</title>
 </head>
 <body>
@@ -46,15 +47,20 @@
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-envelope" style="color: var(--lp-muted);"></i></span>
                         <input type="email" class="form-control" id="username" name="username"
-                            placeholder="correo@ejemplo.com" required />
+                            placeholder="correo@ejemplo.com" autocomplete="username" required
+                            th:value="${emailRegistrado}" th:autofocus="${emailRegistrado == null}" />
                         <div class="invalid-feedback">Ingresa un correo válido</div>
                     </div>
                 </div>
                 <div class="mb-4">
-                    <label for="password" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Contraseña</label>
+                    <div class="d-flex justify-content-between align-items-baseline gap-2">
+                        <label for="password" class="form-label" style="font-size: 0.9rem; font-weight: 500; color: var(--lp-ink);">Contraseña</label>
+                        <a th:href="@{/recuperar}" class="small" style="color: var(--lp-primary); font-weight: 500;">¿Olvidaste tu contraseña?</a>
+                    </div>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-lock" style="color: var(--lp-muted);"></i></span>
-                        <input type="password" class="form-control" id="password" name="password" required />
+                        <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required
+                            th:autofocus="${emailRegistrado != null}" />
                         <button type="button" class="btn input-group-text" id="togglePassword" style="cursor: pointer;">
                             <i class="bi bi-eye" id="togglePasswordIcon" style="color: var(--lp-muted);"></i>
                         </button>
@@ -67,6 +73,35 @@
                     Iniciar sesión<i class="bi bi-arrow-right"></i>
                 </button>
             </form>
+
+            <!-- Accesos rápidos solo visibles con luaspets.demo.enabled=true (DEMO_MODE),
+                 pensados para la demostración en vivo; nunca activos por defecto. -->
+            <div class="lp-demo-access mt-4" th:if="${@environment.getProperty('luaspets.demo.enabled', 'false') == 'true'}">
+                <p class="lp-demo-access-title mb-2">
+                    <i class="bi bi-stars"></i> Modo demostración: entra con un clic
+                </p>
+                <div class="d-grid gap-2">
+                    <button type="button" class="lp-demo-account" aria-label="Entrar como cliente de demostración" data-demo-email="cliente@luaspets.com" data-demo-password="cliente123">
+                        <span class="lp-demo-account-icon"><i class="bi bi-person-heart"></i></span>
+                        <span class="text-start">
+                            <span class="d-block fw-semibold" style="color: var(--lp-ink);">Cliente</span>
+                            <span class="d-block small" style="color: var(--lp-body);">Mascotas, citas y tienda</span>
+                        </span>
+                        <i class="bi bi-arrow-right ms-auto" style="color: var(--lp-primary);"></i>
+                    </button>
+                    <button type="button" class="lp-demo-account" aria-label="Entrar como doctor de demostración" data-demo-email="doctor@luaspets.com" data-demo-password="doctor123">
+                        <span class="lp-demo-account-icon"><i class="bi bi-clipboard2-pulse"></i></span>
+                        <span class="text-start">
+                            <span class="d-block fw-semibold" style="color: var(--lp-ink);">Doctor</span>
+                            <span class="d-block small" style="color: var(--lp-body);">Agenda y atención de citas</span>
+                        </span>
+                        <i class="bi bi-arrow-right ms-auto" style="color: var(--lp-primary);"></i>
+                    </button>
+                </div>
+                <p class="small mb-0 mt-2" style="color: var(--lp-muted);">
+                    ¿Eres visitante? También puedes <a th:href="@{/registro}" style="color: var(--lp-primary); font-weight: 600;">crear tu propia cuenta</a>.
+                </p>
+            </div>
 
             <hr class="my-4" style="border-color: var(--lp-border); opacity: 1;" />
 
@@ -104,6 +139,18 @@
         var toggle = document.getElementById('togglePassword');
         var input = document.getElementById('password');
         var icon = document.getElementById('togglePasswordIcon');
+        var email = document.getElementById('username');
+        Array.prototype.slice.call(document.querySelectorAll('.lp-demo-account')).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                email.value = btn.getAttribute('data-demo-email');
+                input.value = btn.getAttribute('data-demo-password');
+                btn.disabled = true;
+                email.form.submit();
+            });
+        });
+        if (toggle) {
+            toggle.setAttribute('aria-label', 'Mostrar u ocultar contraseña');
+        }
         if (toggle && input && icon) {
             toggle.addEventListener('click', function () {
                 var showing = input.getAttribute('type') === 'text';

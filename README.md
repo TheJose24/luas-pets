@@ -104,6 +104,28 @@ Al arrancar la aplicación por primera vez se crean automáticamente (si no exis
 
 También se precargan 8 productos de ejemplo en la tienda, y datos de demostración (mascotas, citas en distintos estados, un historial médico y un pedido entregado) asociados al cliente de demostración, si esas tablas están vacías.
 
+## Modo demostración (feria)
+
+Hay tres variables de entorno para preparar una demo en vivo. Todas están apagadas por defecto.
+
+| Variable | Efecto |
+|----------|--------|
+| `DEMO_MODE=true` | Muestra en el login los botones "entra con un clic" de Cliente y Doctor. |
+| `DEMO_SEED=true` | Siembra datos realistas: 1 doctora más, 4 clientes, 7 mascotas, la **agenda de hoy** del doctor demo con citas atendidas, confirmadas y pendientes, historiales clínicos, pedidos en los tres estados y notificaciones. Las fechas se calculan respecto al día de arranque. |
+| `DEMO_RESET=true` | **Destructivo.** Antes de sembrar, borra clientes, mascotas, citas, pedidos, notificaciones y productos. Conserva al admin (con su 2FA) y a los doctores. Se ejecuta como máximo una vez al día, así que reiniciar la app durante la feria no borra las cuentas de los visitantes. Requiere `DEMO_SEED=true`. |
+
+Clientes demo extra (contraseña `demo1234`): `maria.quispe@demo.luaspets.com`, `jorge.huaman@demo.luaspets.com`, `lucia.fernandez@demo.luaspets.com` y `diego.salazar@demo.luaspets.com`. Doctora extra: `valeria.paredes@luaspets.com` (contraseña `doctor123`).
+
+**Checklist para el día de la feria**
+
+1. La mañana de la demo, arranca la app con `DEMO_MODE=true DEMO_SEED=true DEMO_RESET=true` para que la agenda de "hoy" corresponda al día de la feria.
+2. Ten a mano el autenticador con el 2FA del admin. El admin siempre exige 2FA, así que comprueba que la hora del servidor sea correcta.
+3. Recorrido sugerido:
+   - Visitante: se registra, ve el bloque "Primeros pasos", registra su mascota, agenda una cita y compra en la tienda.
+   - Doctor (un clic): revisa la agenda de hoy y atiende una cita confirmada.
+   - Admin: dashboard, pedidos, productos y citas.
+4. Las sesiones viven en memoria. Si se reinicia la app, todos deben volver a iniciar sesión.
+
 ## Verificación en dos pasos
 
 TOTP agrega un código de seis dígitos después de email y contraseña. Es compatible con Google Authenticator, Microsoft Authenticator, Aegis y 2FAS: intervalo de 30 segundos, SHA-1 y tolerancia de un intervalo anterior o siguiente. Un código aceptado no puede reutilizarse.

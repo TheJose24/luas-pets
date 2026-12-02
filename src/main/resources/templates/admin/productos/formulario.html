@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Producto - Luas Pets</title>
+    <link rel="stylesheet" th:href="@{/css/formularios.css}" href="/css/formularios.css">
 </head>
 <body>
 
@@ -21,11 +23,34 @@
             <p class="lp-page-subtitle" th:text="${esEdicion} ? 'Actualiza la información del producto.' : 'Agrega un nuevo producto al catálogo de la tienda.'">Subtítulo</p>
         </div>
 
-        <div class="row justify-content-center">
-            <div class="col-12 col-lg-8">
+        <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-8 col-xxl-7">
                 <div class="lp-card p-4 p-md-5">
+                    <div class="lp-alert lp-alert-danger" th:if="${error}">
+                        <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+                    </div>
                     <form th:action="${esEdicion} ? @{/admin/productos/{id}/editar(id=${producto.id})} : @{/admin/productos/nuevo}"
-                        th:object="${producto}" method="post" class="needs-validation" novalidate>
+                        th:object="${producto}" method="post" enctype="multipart/form-data" class="needs-validation" novalidate data-submit-once>
+
+                        <div class="lp-photo-upload mb-4" data-photo-upload
+                            th:with="imagenActual=${producto.imagenUrl != null and !#strings.isEmpty(producto.imagenUrl)} ? ${producto.imagenUrl} : null">
+                            <label for="imagen" class="lp-photo-drop lp-photo-drop-square" data-photo-drop>
+                                <img th:src="${imagenActual}" th:classappend="${imagenActual == null} ? 'd-none'" alt="Imagen del producto" data-photo-img />
+                                <span class="lp-photo-empty" th:classappend="${imagenActual != null} ? 'd-none'" data-photo-empty>
+                                    <i class="bi bi-image"></i>
+                                </span>
+                            </label>
+                            <div class="flex-grow-1">
+                                <p class="fw-semibold mb-1" style="color: var(--lp-ink);">Imagen del producto</p>
+                                <p class="small mb-2" style="color: var(--lp-body);">Arrastra una foto aquí o elígela desde tu equipo. JPG, PNG o WebP, idealmente cuadrada.</p>
+                                <label for="imagen" class="lp-btn-outline lp-btn-sm mb-0" role="button">
+                                    <i class="bi bi-upload me-1"></i><span data-photo-label th:text="${imagenActual != null} ? 'Cambiar foto' : 'Subir foto'">Subir foto</span>
+                                </label>
+                                <input type="file" id="imagen" name="imagen" class="visually-hidden" data-photo-input
+                                    accept="image/jpeg,image/png,image/webp" />
+                                <div class="small mt-2 text-danger d-none" data-photo-error role="alert"></div>
+                            </div>
+                        </div>
 
                         <div class="row g-3">
                             <div class="col-12">
@@ -65,20 +90,6 @@
                                 </select>
                                 <div class="invalid-feedback">Selecciona una categoría</div>
                             </div>
-                            <div class="col-12 col-md-6">
-                                <label for="imagenUrl" class="form-label fw-medium">URL de imagen</label>
-                                <input type="text" class="form-control" id="imagenUrl" th:field="*{imagenUrl}" />
-                                <div class="form-text">
-                                    Puedes usar una ruta local del tipo <code>/images/nombre-archivo.jpg</code>
-                                    o una URL completa que empiece por <code>https://</code>.
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="lp-data-box d-inline-flex align-items-center gap-3" id="previewWrapper" style="display: none;">
-                                    <img id="previewImagen" src="" alt="Vista previa" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px;" />
-                                    <span class="small" style="color: var(--lp-body);">Vista previa de la imagen</span>
-                                </div>
-                            </div>
                         </div>
 
                         <div class="d-flex justify-content-end gap-2 mt-4">
@@ -92,31 +103,25 @@
                     </form>
                 </div>
             </div>
+                    <div class="col-12 col-lg-4 col-xxl-5">
+                <aside class="lp-card lp-help-card p-4">
+                    <div class="lp-section-head mb-3">
+                        <span class="lp-section-head-icon"><i class="bi bi-lightbulb"></i></span>
+                        <h2 class="lp-section-title mb-0 align-self-center">Buenas prácticas</h2>
+                    </div>
+                    <ul class="lp-help-list">
+                        <li><i class="bi bi-currency-dollar"></i><span>El precio debe ser mayor a 0 y el stock no puede ser negativo.</span></li>
+                        <li><i class="bi bi-exclamation-triangle"></i><span>Con menos de <strong>10 unidades</strong> el producto aparece en las alertas de stock bajo.</span></li>
+                        <li><i class="bi bi-eye-slash"></i><span>Para retirar un producto de la tienda, <strong>desactívalo</strong> en lugar de borrarlo: los pedidos anteriores lo conservan.</span></li>
+                    </ul>
+                </aside>
+            </div>
         </div>
     </div>
 </div>
 
 <div th:replace="~{fragments/layout :: scripts}"></div>
 
-<script>
-    var inputImagen = document.getElementById('imagenUrl');
-    var previewWrapper = document.getElementById('previewWrapper');
-    var previewImagen = document.getElementById('previewImagen');
-    if (inputImagen) {
-        if (inputImagen.value.trim()) {
-            previewImagen.src = inputImagen.value.trim();
-            previewWrapper.style.display = 'inline-flex';
-        }
-        inputImagen.addEventListener('input', function () {
-            var url = this.value.trim();
-            if (url) {
-                previewImagen.src = url;
-                previewWrapper.style.display = 'inline-flex';
-            } else {
-                previewWrapper.style.display = 'none';
-            }
-        });
-    }
-</script>
+<script th:src="@{/js/formularios.js}" src="/js/formularios.js"></script>
 </body>
 </html>

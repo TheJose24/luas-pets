@@ -1,0 +1,152 @@
+/* ==========================================
+   FORMULARIOS: subida de foto, selección por tarjetas, segmentado
+   (cargado solo por las páginas que lo usan)
+   ========================================== */
+.lp-photo-upload {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1rem;
+    border: 1px dashed var(--lp-border);
+    border-radius: 14px;
+    background-color: var(--lp-bg);
+}
+
+.lp-photo-drop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 112px;
+    height: 112px;
+    flex-shrink: 0;
+    margin: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    background-color: var(--lp-primary-tint);
+    border: 2px solid var(--lp-primary-soft);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lp-photo-drop.lp-photo-drop-square {
+    border-radius: 14px;
+}
+
+.lp-photo-drop:hover,
+.lp-photo-drop.is-dragover {
+    border-color: var(--lp-primary);
+    box-shadow: 0 0 0 4px var(--lp-primary-tint);
+}
+
+.lp-photo-drop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lp-photo-empty {
+    color: var(--lp-primary);
+    font-size: 2rem;
+}
+
+@media (max-width: 575.98px) {
+    .lp-photo-upload {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .lp-photo-upload .d-flex {
+        justify-content: center;
+    }
+}
+
+/* Selección por tarjetas (especie) */
+.lp-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 0.6rem;
+}
+
+.lp-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.75rem 0.5rem;
+    border: 1px solid var(--lp-border);
+    border-radius: 12px;
+    background-color: var(--lp-surface);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--lp-ink);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lp-choice:hover {
+    border-color: var(--lp-primary-light);
+}
+
+.lp-choice-emoji {
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.lp-choice {
+    position: relative;
+}
+
+.btn-check:checked + .lp-choice {
+    border-color: var(--lp-primary);
+    background-color: var(--lp-primary-soft);
+    color: var(--lp-primary-dark);
+    box-shadow: 0 0 0 2px var(--lp-primary);
+}
+
+.btn-check:checked + .lp-choice::after {
+    content: "\F26A";
+    font-family: "bootstrap-icons";
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-size: 0.8rem;
+    color: var(--lp-primary);
+}
+
+.btn-check:focus-visible + .lp-choice,
+.lp-segmented .btn-check:focus-visible + label {
+    outline: 2px solid var(--lp-primary);
+    outline-offset: 2px;
+}
+
+/* Control segmentado (sexo) */
+.lp-segmented {
+    display: flex;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: var(--lp-surface);
+}
+
+.lp-segmented label {
+    flex: 1;
+    margin: 0;
+    padding: 0.45rem 0.5rem;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--lp-body);
+    cursor: pointer;
+    border-left: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+.lp-segmented label:first-of-type {
+    border-left: 0;
+}
+
+.lp-segmented .btn-check:checked + label {
+    background-color: var(--lp-primary);
+    color: #ffffff;
+}

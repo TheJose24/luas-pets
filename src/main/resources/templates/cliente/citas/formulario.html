@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Agendar cita - Luas Pets</title>
+    <link rel="stylesheet" th:href="@{/css/citas.css}" href="/css/citas.css">
 </head>
 <body>
 
@@ -18,11 +20,11 @@
 
         <div class="mb-4">
             <h1 class="lp-page-title">Agendar nueva cita</h1>
-            <p class="lp-page-subtitle">Elige a tu mascota, un doctor y el horario que prefieras.</p>
+            <p class="lp-page-subtitle">Elige a tu mascota, un doctor, el día y uno de los horarios libres.</p>
         </div>
 
-        <div class="row justify-content-center">
-            <div class="col-12 col-lg-8">
+        <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-8 col-xxl-7">
                 <div class="lp-alert lp-alert-danger" th:if="${error}">
                     <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
                 </div>
@@ -45,6 +47,7 @@
                                 <select class="form-select" id="mascotaId" name="mascotaId" required>
                                     <option value="">Selecciona una mascota</option>
                                     <option th:each="mascota : ${mascotas}" th:value="${mascota.id}"
+                                        th:selected="${formMascotaId != null ? mascota.id == formMascotaId : #lists.size(mascotas) == 1}"
                                         th:text="${mascota.nombre}"></option>
                                 </select>
                                 <div class="invalid-feedback">Selecciona una mascota</div>
@@ -54,24 +57,42 @@
                                 <select class="form-select" id="doctorId" name="doctorId" required>
                                     <option value="">Selecciona un doctor</option>
                                     <option th:each="doctor : ${doctores}" th:value="${doctor.id}"
-                                        th:text="${doctor.nombre} + ' ' + ${doctor.apellido}"></option>
+                                        th:selected="${formDoctorId != null and doctor.id == formDoctorId}"
+                                        th:text="(${#strings.endsWith(#strings.toLowerCase(doctor.nombre), 'a')} ? 'Dra. ' : 'Dr. ') + ${doctor.nombre} + ' ' + ${doctor.apellido}"></option>
                                 </select>
                                 <div class="invalid-feedback">Selecciona un doctor</div>
                             </div>
-                            <div class="col-12">
-                                <label for="fechaHora" class="form-label fw-medium">Fecha y hora</label>
+                            <div class="col-12 col-md-6">
+                                <label for="fechaCita" class="form-label fw-medium">Fecha</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-white"><i class="bi bi-calendar3"></i></span>
-                                    <input type="datetime-local" class="form-control" id="fechaHora" name="fechaHora"
-                                        th:min="${minFechaHora}" th:max="${maxFechaHora}"
-                                        required />
-                                    <div class="invalid-feedback" id="fechaHoraFeedback">Selecciona una fecha y hora válida (no puede ser en el pasado)</div>
+                                    <input type="date" class="form-control" id="fechaCita"
+                                        th:min="${minFecha}" th:max="${maxFecha}" aria-describedby="fechaCitaAyuda" />
                                 </div>
-                                <div class="form-text">Atendemos todos los días de 08:00 a 20:00. Las citas se agendan con un mínimo de 24 horas de anticipación.</div>
+                                <div class="form-text" id="fechaCitaAyuda">Desde mañana y hasta 6 meses. Atendemos todos los días.</div>
+                            </div>
+                            <div class="col-12">
+                                <span class="form-label fw-medium d-block" id="horariosLabel">Horario</span>
+                                <div class="lp-horarios" data-horarios role="group" aria-labelledby="horariosLabel"
+                                    th:data-url="@{/cliente/api/citas/disponibilidad}"
+                                    data-doctor="#doctorId" data-fecha="#fechaCita" data-destino="#fechaHora"
+                                    th:data-preseleccion="${formFechaHora}">
+                                    <p class="lp-horarios-estado" data-horarios-estado aria-live="polite">Elige un doctor y una fecha para ver los horarios libres.</p>
+                                    <div data-horarios-grid></div>
+                                </div>
+                                <input type="hidden" id="fechaHora" name="fechaHora" th:value="${formFechaHora}" />
+                                <div class="lp-horarios-error" data-horarios-error hidden>Elige un horario disponible para tu cita.</div>
                             </div>
                             <div class="col-12">
                                 <label for="motivo" class="form-label fw-medium">Motivo</label>
-                                <textarea class="form-control" id="motivo" name="motivo" rows="3" required></textarea>
+                                <div class="lp-motivo-chips" data-motivo-chips data-destino="#motivo" aria-label="Motivos frecuentes">
+                                    <button type="button" class="lp-chip" data-texto="Vacunación">Vacunación</button>
+                                    <button type="button" class="lp-chip" data-texto="Control general">Control general</button>
+                                    <button type="button" class="lp-chip" data-texto="Desparasitación">Desparasitación</button>
+                                    <button type="button" class="lp-chip" data-texto="Malestar / enfermedad">Malestar / enfermedad</button>
+                                    <button type="button" class="lp-chip" data-texto="Baño y corte de uñas">Baño y corte de uñas</button>
+                                </div>
+                                <textarea class="form-control" id="motivo" name="motivo" rows="3" maxlength="255" required th:text="${formMotivo}"></textarea>
                                 <div class="invalid-feedback">Describe brevemente el motivo de la cita</div>
                             </div>
                         </div>
@@ -87,49 +108,25 @@
                     </form>
                 </div>
             </div>
+                    <div class="col-12 col-lg-4 col-xxl-5">
+                <aside class="lp-card lp-help-card p-4">
+                    <div class="lp-section-head mb-3">
+                        <span class="lp-section-head-icon"><i class="bi bi-info-circle"></i></span>
+                        <h2 class="lp-section-title mb-0 align-self-center">Antes de agendar</h2>
+                    </div>
+                    <ul class="lp-help-list">
+                        <li><i class="bi bi-clock"></i><span>Atendemos todos los días de <strong>08:00 a 20:00</strong>.</span></li>
+                        <li><i class="bi bi-calendar2-week"></i><span>Las citas van en intervalos de <strong>30 minutos</strong>, con al menos 24 horas de anticipación y hasta 6 meses.</span></li>
+                        <li><i class="bi bi-hourglass-split"></i><span>Tu cita queda <strong>Pendiente</strong> hasta que el doctor la confirme; te avisaremos con una notificación.</span></li>
+                        <li><i class="bi bi-arrow-repeat"></i><span>Puedes reprogramarla o cancelarla desde <strong>Mis citas</strong>.</span></li>
+                    </ul>
+                </aside>
+            </div>
         </div>
     </div>
 </div>
 
 <div th:replace="~{fragments/layout :: scripts}"></div>
-<script>
-    (function () {
-        var HORA_APERTURA_MIN = 8 * 60;
-        var HORA_CIERRE_MIN = 20 * 60;
-
-        var form = document.querySelector('form.needs-validation');
-        var fechaHora = document.getElementById('fechaHora');
-        var feedback = document.getElementById('fechaHoraFeedback');
-        if (!form || !fechaHora || !feedback) return;
-
-        function horaEnRango() {
-            if (!fechaHora.value) return true;
-            var partes = fechaHora.value.split('T');
-            if (partes.length < 2) return true;
-            var horaMin = partes[1].split(':');
-            var minutosDelDia = parseInt(horaMin[0], 10) * 60 + parseInt(horaMin[1], 10);
-            return minutosDelDia >= HORA_APERTURA_MIN && minutosDelDia <= HORA_CIERRE_MIN;
-        }
-
-        function validarHora() {
-            if (horaEnRango()) {
-                fechaHora.classList.remove('is-invalid');
-                feedback.textContent = 'Selecciona una fecha y hora válida (no puede ser en el pasado)';
-            } else {
-                fechaHora.classList.add('is-invalid');
-                feedback.textContent = 'La hora debe estar entre las 08:00 y las 20:00.';
-            }
-        }
-
-        fechaHora.addEventListener('input', validarHora);
-        form.addEventListener('submit', function (event) {
-            if (!horaEnRango()) {
-                event.preventDefault();
-                event.stopPropagation();
-                validarHora();
-            }
-        });
-    })();
-</script>
+<script th:src="@{/js/citas-horarios.js}" src="/js/citas-horarios.js"></script>
 </body>
 </html>

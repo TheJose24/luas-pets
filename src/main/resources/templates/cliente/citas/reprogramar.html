@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Reprogramar cita - Luas Pets</title>
+    <link rel="stylesheet" th:href="@{/css/citas.css}" href="/css/citas.css">
 </head>
 <body>
 
@@ -18,11 +20,11 @@
 
         <div class="mb-4">
             <h1 class="lp-page-title">Reprogramar cita</h1>
-            <p class="lp-page-subtitle">Elige una nueva fecha y hora para tu cita.</p>
+            <p class="lp-page-subtitle">Elige un nuevo día y uno de los horarios libres del doctor.</p>
         </div>
 
-        <div class="row justify-content-center">
-            <div class="col-12 col-lg-8">
+        <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-8 col-xxl-7">
                 <div class="lp-alert lp-alert-danger" th:if="${error}">
                     <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
                 </div>
@@ -32,7 +34,7 @@
                         <h6 class="text-uppercase small fw-semibold mb-3" style="color: var(--lp-muted);">Datos actuales de la cita</h6>
                         <p class="mb-1"><i class="bi bi-heart me-2" style="color: var(--lp-primary);"></i><strong>Mascota:</strong> <span th:text="${cita.mascota.nombre}"></span></p>
                         <p class="mb-1"><i class="bi bi-person-badge me-2" style="color: var(--lp-primary);"></i><strong>Doctor:</strong>
-                            <span th:text="${cita.doctor.nombre} + ' ' + ${cita.doctor.apellido}"></span>
+                            <span th:text="(${#strings.endsWith(#strings.toLowerCase(cita.doctor.nombre), 'a')} ? 'Dra. ' : 'Dr. ') + ${cita.doctor.nombre} + ' ' + ${cita.doctor.apellido}"></span>
                         </p>
                         <p class="mb-0"><i class="bi bi-calendar3 me-2" style="color: var(--lp-primary);"></i><strong>Fecha actual:</strong>
                             <span th:text="${#temporals.format(cita.fechaHora, 'dd/MM/yyyy HH:mm')}"></span>
@@ -42,16 +44,25 @@
                     <form th:action="@{/cliente/citas/{id}/reprogramar(id=${cita.id})}" method="post"
                         class="needs-validation" novalidate>
 
-                        <div class="mb-4">
-                            <label for="nuevaFechaHora" class="form-label fw-medium">Nueva fecha y hora</label>
-                            <div class="input-group">
+                        <div class="mb-3">
+                            <label for="fechaCita" class="form-label fw-medium">Nueva fecha</label>
+                            <div class="input-group" style="max-width: 320px;">
                                 <span class="input-group-text bg-white"><i class="bi bi-calendar3"></i></span>
-                                <input type="datetime-local" class="form-control" id="nuevaFechaHora" name="nuevaFechaHora"
-                                    th:min="${minFechaHora}" th:max="${maxFechaHora}"
-                                    required />
-                                <div class="invalid-feedback" id="nuevaFechaHoraFeedback">Selecciona una fecha y hora válida (no puede ser en el pasado)</div>
+                                <input type="date" class="form-control" id="fechaCita"
+                                    th:min="${minFecha}" th:max="${maxFecha}" />
                             </div>
-                            <div class="form-text">Atendemos todos los días de 08:00 a 20:00. Las citas se agendan con un mínimo de 24 horas de anticipación.</div>
+                        </div>
+                        <div class="mb-4">
+                            <span class="form-label fw-medium d-block" id="horariosLabel">Nuevo horario con el mismo doctor</span>
+                            <div class="lp-horarios" data-horarios role="group" aria-labelledby="horariosLabel"
+                                th:data-url="@{/cliente/api/citas/disponibilidad}"
+                                th:data-doctor-id="${cita.doctor.id}" th:data-excluir="${cita.id}"
+                                data-fecha="#fechaCita" data-destino="#nuevaFechaHora">
+                                <p class="lp-horarios-estado" data-horarios-estado aria-live="polite">Elige una fecha para ver los horarios libres.</p>
+                                <div data-horarios-grid></div>
+                            </div>
+                            <input type="hidden" id="nuevaFechaHora" name="nuevaFechaHora" />
+                            <div class="lp-horarios-error" data-horarios-error hidden>Elige un horario disponible.</div>
                         </div>
 
                         <div class="d-flex justify-content-end gap-2">
@@ -65,49 +76,24 @@
                     </form>
                 </div>
             </div>
+                    <div class="col-12 col-lg-4 col-xxl-5">
+                <aside class="lp-card lp-help-card p-4">
+                    <div class="lp-section-head mb-3">
+                        <span class="lp-section-head-icon"><i class="bi bi-info-circle"></i></span>
+                        <h2 class="lp-section-title mb-0 align-self-center">Al reprogramar</h2>
+                    </div>
+                    <ul class="lp-help-list">
+                        <li><i class="bi bi-hourglass-split"></i><span>La cita vuelve a quedar <strong>Pendiente</strong> hasta que el doctor confirme el nuevo horario.</span></li>
+                        <li><i class="bi bi-clock"></i><span>Horario de atención: <strong>08:00 a 20:00</strong>, en intervalos de 30 minutos.</span></li>
+                        <li><i class="bi bi-calendar-check"></i><span>Elige un horario con al menos 24 horas de anticipación.</span></li>
+                    </ul>
+                </aside>
+            </div>
         </div>
     </div>
 </div>
 
 <div th:replace="~{fragments/layout :: scripts}"></div>
-<script>
-    (function () {
-        var HORA_APERTURA_MIN = 8 * 60;
-        var HORA_CIERRE_MIN = 20 * 60;
-
-        var form = document.querySelector('form.needs-validation');
-        var nuevaFechaHora = document.getElementById('nuevaFechaHora');
-        var feedback = document.getElementById('nuevaFechaHoraFeedback');
-        if (!form || !nuevaFechaHora || !feedback) return;
-
-        function horaEnRango() {
-            if (!nuevaFechaHora.value) return true;
-            var partes = nuevaFechaHora.value.split('T');
-            if (partes.length < 2) return true;
-            var horaMin = partes[1].split(':');
-            var minutosDelDia = parseInt(horaMin[0], 10) * 60 + parseInt(horaMin[1], 10);
-            return minutosDelDia >= HORA_APERTURA_MIN && minutosDelDia <= HORA_CIERRE_MIN;
-        }
-
-        function validarHora() {
-            if (horaEnRango()) {
-                nuevaFechaHora.classList.remove('is-invalid');
-                feedback.textContent = 'Selecciona una fecha y hora válida (no puede ser en el pasado)';
-            } else {
-                nuevaFechaHora.classList.add('is-invalid');
-                feedback.textContent = 'La hora debe estar entre las 08:00 y las 20:00.';
-            }
-        }
-
-        nuevaFechaHora.addEventListener('input', validarHora);
-        form.addEventListener('submit', function (event) {
-            if (!horaEnRango()) {
-                event.preventDefault();
-                event.stopPropagation();
-                validarHora();
-            }
-        });
-    })();
-</script>
+<script th:src="@{/js/citas-horarios.js}" src="/js/citas-horarios.js"></script>
 </body>
 </html>

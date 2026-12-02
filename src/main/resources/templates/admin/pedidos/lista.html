@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Todos los pedidos - Luas Pets</title>
 </head>
 <body>
@@ -20,6 +21,9 @@
         <div class="lp-alert lp-alert-success" th:if="${exito}">
             <i class="bi bi-check-circle"></i> <span th:text="${exito}"></span>
         </div>
+        <div class="lp-alert lp-alert-danger" th:if="${error}">
+            <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+        </div>
 
         <div class="d-flex flex-wrap gap-2 mb-4">
             <a th:href="@{/admin/pedidos}" th:classappend="${estadoFiltro == null} ? 'active'"
@@ -33,6 +37,9 @@
             <a th:href="@{/admin/pedidos(estado='ENTREGADO')}"
                 th:classappend="${estadoFiltro != null and estadoFiltro.name() == 'ENTREGADO'} ? 'active'"
                 class="lp-chip">Entregado</a>
+            <a th:href="@{/admin/pedidos(estado='CANCELADO')}"
+                th:classappend="${estadoFiltro != null and estadoFiltro.name() == 'CANCELADO'} ? 'active'"
+                class="lp-chip">Cancelado</a>
         </div>
 
         <div th:if="${#lists.isEmpty(pedidos)}" class="lp-card lp-empty-state">
@@ -64,9 +71,8 @@
                             <td th:text="'S/ ' + ${#numbers.formatDecimal(pedido.total, 1, 2)}">S/ 0.00</td>
                             <td>
                                 <span class="lp-badge"
-                                    th:classappend="${pedido.estado.name() == 'PENDIENTE'} ? 'lp-badge-warning' :
-                                                     (${pedido.estado.name() == 'CONFIRMADO'} ? 'lp-badge-info' : 'lp-badge-success')"
-                                    th:text="${pedido.estado}">Estado</span>
+                                    th:classappend="'lp-badge-' + ${pedido.estado.variante}"
+                                    th:text="${pedido.estado.etiqueta}">Estado</span>
                             </td>
                             <td>
                                 <a th:href="@{/admin/pedidos/{id}(id=${pedido.id})}"

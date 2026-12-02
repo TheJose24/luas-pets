@@ -1,7 +1,9 @@
 package com.luaspets.controller;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -15,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.luaspets.dto.ItemCarrito;
 import com.luaspets.exception.BusinessException;
 import com.luaspets.model.DetallePedido;
+import com.luaspets.model.Pedido;
 import com.luaspets.model.Producto;
 import com.luaspets.security.CustomUserDetails;
 import com.luaspets.service.CarritoService;
@@ -38,7 +41,18 @@ public class CarritoController {
 
     @GetMapping("")
     public String ver(Model model) {
-        model.addAttribute("items", carritoService.listarItems());
+        List<ItemCarrito> items = carritoService.listarItems();
+        // Stock actual de cada producto: tope del boton "+" en los steppers.
+        Map<Long, Integer> stockPorProducto = new HashMap<>();
+        Map<Long, String> imagenPorProducto = new HashMap<>();
+        for (ItemCarrito item : items) {
+            var producto = productoService.buscarPorId(item.getProductoId());
+            stockPorProducto.put(item.getProductoId(), producto.getStock());
+            imagenPorProducto.put(item.getProductoId(), producto.getImagenUrl());
+        }
+        model.addAttribute("items", items);
+        model.addAttribute("stockPorProducto", stockPorProducto);
+        model.addAttribute("imagenPorProducto", imagenPorProducto);
         model.addAttribute("total", carritoService.calcularTotal());
         return "cliente/carrito/ver";
     }
@@ -74,14 +88,17 @@ public class CarritoController {
         }
 
         Long clienteId = userDetails.getUsuario().getId();
+        Pedido pedido;
         try {
-            pedidoService.crearPedido(clienteId, detalles);
+            pedido = pedidoService.crearPedido(clienteId, detalles);
         } catch (BusinessException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/cliente/carrito";
         }
 
         carritoService.vaciar();
-        return "redirect:/cliente/pedidos?exito";
+        // Pagina de confirmacion: el detalle del pedido recien creado con el
+        // encabezado "¡Pedido recibido!" y los siguientes pasos.
+        return "redirect:/cliente/pedidos/" + pedido.getId() + "?nuevo";
     }
 }

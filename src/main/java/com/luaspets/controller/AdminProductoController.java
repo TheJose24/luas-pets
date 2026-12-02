@@ -9,15 +9,20 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.luaspets.exception.BusinessException;
 import com.luaspets.model.Producto;
 import com.luaspets.repository.ProductoRepository;
+import com.luaspets.service.ImagenStorageService;
 import com.luaspets.service.ProductoService;
 import com.luaspets.util.PaginacionUtil;
 
@@ -29,8 +34,11 @@ public class AdminProductoController {
 
     private final ProductoService productoService;
     private final ProductoRepository productoRepository;
+    private final ImagenStorageService imagenStorageService;
 
-    public AdminProductoController(ProductoService productoService, ProductoRepository productoRepository) {
+    public AdminProductoController(ProductoService productoService, ProductoRepository productoRepository,
+            ImagenStorageService imagenStorageService) {
+        this.imagenStorageService = imagenStorageService;
         this.productoService = productoService;
         this.productoRepository = productoRepository;
     }
@@ -77,9 +85,29 @@ public class AdminProductoController {
         return "admin/productos/formulario";
     }
 
+    // Lista blanca: id y activo nunca vienen del formulario (la edicion usa el
+    // id de la ruta y el estado se cambia con activar/desactivar).
+    @InitBinder("producto")
+    public void camposProducto(WebDataBinder binder) {
+        // La imagen llega como archivo aparte ("imagen"); imagenUrl nunca viene del formulario.
+        binder.setAllowedFields("nombre", "descripcion", "precio", "stock", "categoria");
+    }
+
     @PostMapping("/nuevo")
-    public String nuevo(@ModelAttribute Producto producto) {
-        productoService.crearProducto(producto);
+    public String nuevo(@ModelAttribute Producto producto,
+            @RequestParam(value = "imagen", required = false) MultipartFile imagen, Model model) {
+        String guardada = null;
+        try {
+            guardada = imagenStorageService.guardar(imagen, "productos");
+            producto.setImagenUrl(guardada);
+            productoService.crearProducto(producto);
+        } catch (BusinessException e) {
+            imagenStorageService.eliminar(guardada);
+            producto.setImagenUrl(null);
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("esEdicion", false);
+            return "admin/productos/formulario";
+        }
         return "redirect:/admin/productos?exito";
     }
 
@@ -91,8 +119,22 @@ public class AdminProductoController {
     }
 
     @PostMapping("/{id}/editar")
-    public String editar(@PathVariable("id") Long productoId, @ModelAttribute Producto producto) {
-        productoService.actualizarProducto(productoId, producto);
+    public String editar(@PathVariable("id") Long productoId, @ModelAttribute Producto producto,
+            @RequestParam(value = "imagen", required = false) MultipartFile imagen, Model model) {
+        String guardada = null;
+        try {
+            guardada = imagenStorageService.guardar(imagen, "productos");
+            producto.setImagenUrl(guardada);
+            String anterior = productoService.actualizarProducto(productoId, producto);
+            imagenStorageService.eliminar(anterior);
+        } catch (BusinessException e) {
+            imagenStorageService.eliminar(guardada);
+            producto.setId(productoId);
+            producto.setImagenUrl(productoService.buscarPorId(productoId).getImagenUrl());
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("esEdicion", true);
+            return "admin/productos/formulario";
+        }
         return "redirect:/admin/productos?actualizado";
     }
 

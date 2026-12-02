@@ -1,7 +1,11 @@
 package com.luaspets.controller;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.AccessDeniedException;
@@ -31,7 +35,7 @@ public class CitaController {
 
     private static final DateTimeFormatter DATETIME_LOCAL_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
     private static final long HORAS_ANTICIPACION_MINIMA = 24;
-    private static final long MESES_ANTICIPACION_MAXIMA = 6;
+    private static final long MESES_ANTICIPACION_MAXIMA = CitaService.MESES_ANTICIPACION_MAXIMA;
 
     private final CitaService citaService;
     private final MascotaService mascotaService;
@@ -51,9 +55,17 @@ public class CitaController {
     }
 
     @GetMapping("/nueva")
-    public String nuevaForm(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
+    public String nuevaForm(@RequestParam(required = false) Long mascotaId,
+            @AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
         Long clienteId = userDetails.getUsuario().getId();
-        model.addAttribute("mascotas", mascotaService.listarPorCliente(clienteId));
+        List<Mascota> mascotas = mascotaService.listarPorCliente(clienteId);
+        model.addAttribute("mascotas", mascotas);
+        // ?mascotaId=X (desde el perfil de la mascota) preselecciona esa mascota,
+        // solo si es del cliente y si no hay datos conservados tras un error.
+        if (mascotaId != null && model.getAttribute("formMascotaId") == null
+                && mascotas.stream().anyMatch(m -> m.getId().equals(mascotaId))) {
+            model.addAttribute("formMascotaId", mascotaId);
+        }
         model.addAttribute("doctores", usuarioService.listarDoctoresActivos());
         agregarLimitesDeFecha(model);
         return "cliente/citas/formulario";
@@ -72,6 +84,7 @@ public class CitaController {
         Usuario doctor = usuarioService.buscarPorId(doctorId);
         if (doctor.getRol() != Rol.DOCTOR) {
             redirectAttributes.addFlashAttribute("error", "El doctor seleccionado no es válido");
+            conservarDatosFormulario(redirectAttributes, mascotaId, null, fechaHora, motivo);
             return "redirect:/cliente/citas/nueva";
         }
 
@@ -85,9 +98,20 @@ public class CitaController {
             citaService.agendarCita(cita);
         } catch (BusinessException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
+            conservarDatosFormulario(redirectAttributes, mascotaId, doctorId, fechaHora, motivo);
             return "redirect:/cliente/citas/nueva";
         }
         return "redirect:/cliente/citas?exito";
+    }
+
+    /** Tras un error de validación, devuelve lo que el usuario ya había llenado. */
+    private void conservarDatosFormulario(RedirectAttributes redirectAttributes, Long mascotaId, Long doctorId,
+            LocalDateTime fechaHora, String motivo) {
+        redirectAttributes.addFlashAttribute("formMascotaId", mascotaId);
+        redirectAttributes.addFlashAttribute("formDoctorId", doctorId);
+        redirectAttributes.addFlashAttribute("formFechaHora",
+                fechaHora == null ? null : fechaHora.withSecond(0).withNano(0).toString());
+        redirectAttributes.addFlashAttribute("formMotivo", motivo);
     }
 
     @GetMapping("/{id}/reprogramar")
@@ -132,9 +156,25 @@ public class CitaController {
 
     private void agregarLimitesDeFecha(Model model) {
         LocalDateTime ahora = LocalDateTime.now();
-        model.addAttribute("minFechaHora", ahora.plusHours(HORAS_ANTICIPACION_MINIMA).format(DATETIME_LOCAL_FORMAT));
-        model.addAttribute("maxFechaHora",
-                ahora.plusMonths(MESES_ANTICIPACION_MAXIMA).format(DATETIME_LOCAL_FORMAT));
+        // El step="1800" del input datetime-local se cuenta desde "min", asi que
+        // el minimo se redondea hacia arriba al siguiente turno de 30 minutos
+        // para que el selector ofrezca solo horas de la grilla (:00 y :30).
+        LocalDateTime minimo = ahora.plusHours(HORAS_ANTICIPACION_MINIMA).truncatedTo(ChronoUnit.MINUTES);
+        int resto = minimo.getMinute() % CitaService.MINUTOS_POR_TURNO;
+        if (resto != 0) {
+            minimo = minimo.plusMinutes(CitaService.MINUTOS_POR_TURNO - resto);
+        }
+        model.addAttribute("minFechaHora", minimo.format(DATETIME_LOCAL_FORMAT));
+        LocalDateTime maximo = ahora.plusMonths(MESES_ANTICIPACION_MAXIMA);
+        model.addAttribute("maxFechaHora", maximo.format(DATETIME_LOCAL_FORMAT));
+        // Limites del <input type="date"> del selector de horarios. Si ya no
+        // queda ningun turno libre hoy+24h (minimo despues de las 19:30), el
+        // primer dia elegible es el siguiente.
+        LocalDate minFecha = minimo.toLocalTime().isAfter(LocalTime.of(19, 30))
+                ? minimo.toLocalDate().plusDays(1)
+                : minimo.toLocalDate();
+        model.addAttribute("minFecha", minFecha.toString());
+        model.addAttribute("maxFecha", maximo.toLocalDate().toString());
     }
 
     private void validarPropietario(Cita cita, CustomUserDetails userDetails) {

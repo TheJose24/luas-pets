@@ -7,6 +7,7 @@ import java.util.Locale;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,6 +63,9 @@ public class PedidoService {
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Producto no encontrado con id: " + detalle.getProducto().getId()));
 
+            if (!Boolean.TRUE.equals(producto.getActivo())) {
+                throw new BusinessException("El producto " + producto.getNombre() + " ya no está disponible");
+            }
             if (producto.getStock() < detalle.getCantidad()) {
                 throw new BusinessException("Stock insuficiente para el producto: " + producto.getNombre());
             }
@@ -116,14 +120,17 @@ public class PedidoService {
     @Transactional
     public Pedido actualizarEstado(Long pedidoId, EstadoPedido nuevoEstado) {
         Pedido pedido = buscarPorId(pedidoId);
+        validarTransicion(pedido.getEstado(), nuevoEstado);
+        if (nuevoEstado == EstadoPedido.CANCELADO) {
+            cancelarYDevolverStock(pedido);
+        }
         pedido.setEstado(nuevoEstado);
         Pedido guardado = pedidoRepository.save(pedido);
 
         try {
             notificacionService.crear(guardado.getCliente(), TipoNotificacion.PEDIDO_ESTADO,
                     "Tu pedido cambió de estado",
-                    "El pedido #" + guardado.getId() + " ahora está "
-                            + guardado.getEstado().name().toLowerCase(Locale.ROOT) + ".",
+                    "El pedido #" + guardado.getId() + " ahora está " + nombreEstado(guardado.getEstado()) + ".",
                     "/cliente/pedidos/" + guardado.getId());
         } catch (Exception e) {
             log.error("No se pudo notificar al cliente sobre el cambio de estado del pedido {}", guardado.getId(),
@@ -131,5 +138,69 @@ public class PedidoService {
         }
 
         return guardado;
+    }
+
+    /**
+     * El cliente cancela su propio pedido. Solo es posible mientras sigue
+     * PENDIENTE (aun no se preparo); devuelve al inventario las unidades de
+     * cada linea y avisa a los administradores.
+     */
+    @Transactional
+    public Pedido cancelarPorCliente(Long pedidoId, Long clienteId) {
+        Pedido pedido = buscarPorId(pedidoId);
+        if (!pedido.getCliente().getId().equals(clienteId)) {
+            throw new AccessDeniedException("El pedido no pertenece al cliente logueado");
+        }
+        if (pedido.getEstado() != EstadoPedido.PENDIENTE) {
+            throw new BusinessException("Solo puedes cancelar un pedido mientras está pendiente");
+        }
+        cancelarYDevolverStock(pedido);
+        Pedido guardado = pedidoRepository.save(pedido);
+
+        try {
+            Usuario cliente = guardado.getCliente();
+            notificacionService.notificarAdmins(TipoNotificacion.PEDIDO_ESTADO, "Pedido cancelado por el cliente",
+                    cliente.getNombre() + " " + cliente.getApellido() + " canceló el pedido #" + guardado.getId()
+                            + ". El stock ya fue devuelto.",
+                    "/admin/pedidos/" + guardado.getId());
+        } catch (Exception e) {
+            log.error("No se pudo notificar a los admins sobre la cancelacion del pedido {}", guardado.getId(), e);
+        }
+
+        return guardado;
+    }
+
+    // Flujo normal solo hacia adelante (PENDIENTE -> CONFIRMADO -> ENTREGADO);
+    // CANCELADO es una salida lateral permitida unicamente desde PENDIENTE, y
+    // un pedido cancelado o entregado ya no cambia.
+    private void validarTransicion(EstadoPedido actual, EstadoPedido nuevo) {
+        boolean valida;
+        if (nuevo == null || actual == EstadoPedido.CANCELADO) {
+            valida = false;
+        } else if (nuevo == EstadoPedido.CANCELADO) {
+            valida = actual == EstadoPedido.PENDIENTE;
+        } else {
+            valida = nuevo.ordinal() > actual.ordinal();
+        }
+        if (!valida) {
+            throw new BusinessException("No se puede cambiar un pedido " + nombreEstado(actual)
+                    + " a " + (nuevo == null ? "un estado vacío" : nombreEstado(nuevo)));
+        }
+    }
+
+    private void cancelarYDevolverStock(Pedido pedido) {
+        if (pedidoRepository.cancelarSiPendiente(pedido.getId()) == 0) {
+            throw new BusinessException("El pedido ya no está pendiente; actualiza la página");
+        }
+        pedido.setEstado(EstadoPedido.CANCELADO);
+        for (DetallePedido detalle : pedido.getDetalles()) {
+            Producto producto = detalle.getProducto();
+            producto.setStock(producto.getStock() + detalle.getCantidad());
+            productoRepository.save(producto);
+        }
+    }
+
+    private String nombreEstado(EstadoPedido estado) {
+        return estado.getEtiqueta().toLowerCase(Locale.ROOT);
     }
 }

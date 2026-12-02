@@ -67,6 +67,7 @@ public class DoctorCitaController {
         String buscarNorm = normalizar(buscar);
 
         model.addAttribute("vista", vista);
+        model.addAttribute("ahora", LocalDateTime.now());
 
         if ("calendario".equals(vista)) {
             LocalDate lunes = calendarioService.resolverLunes(semana);
@@ -115,11 +116,18 @@ public class DoctorCitaController {
 
     @GetMapping("/{id}/atender")
     public String atenderForm(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails userDetails,
-            Model model) {
+            Model model, RedirectAttributes redirectAttributes) {
         Cita cita = citaService.buscarPorId(id);
         validarDoctor(cita, userDetails);
+        try {
+            citaService.validarAtendible(cita);
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/doctor/citas";
+        }
         model.addAttribute("cita", cita);
         model.addAttribute("historial", new HistorialMedico());
+        model.addAttribute("ahora", LocalDateTime.now());
         return "doctor/citas/atender";
     }
 
@@ -151,6 +159,49 @@ public class DoctorCitaController {
             return "redirect:/doctor/citas";
         }
         redirectAttributes.addFlashAttribute("exito", "Cita confirmada correctamente.");
+        return "redirect:/doctor/citas";
+    }
+
+    @PostMapping("/{id:[0-9]+}/cancelar")
+    public String cancelar(@PathVariable("id") Long citaId, @RequestParam(required = false) String motivo,
+            @RequestParam(required = false) String volver, @AuthenticationPrincipal CustomUserDetails userDetails,
+            RedirectAttributes redirectAttributes) {
+        Cita cita = citaService.buscarPorId(citaId);
+        validarDoctor(cita, userDetails);
+
+        try {
+            citaService.cancelarPorPersonal(citaId, motivo);
+            redirectAttributes.addFlashAttribute("exito", "Cita cancelada. Avisamos al cliente con el motivo indicado.");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return redirigir(volver);
+    }
+
+    @PostMapping("/{id:[0-9]+}/no-asistio")
+    public String noAsistio(@PathVariable("id") Long citaId, @RequestParam(required = false) String volver,
+            @AuthenticationPrincipal CustomUserDetails userDetails, RedirectAttributes redirectAttributes) {
+        Cita cita = citaService.buscarPorId(citaId);
+        validarDoctor(cita, userDetails);
+
+        try {
+            citaService.marcarNoAsistio(citaId);
+            redirectAttributes.addFlashAttribute("exito", "Cita marcada como \"No asistió\".");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return redirigir(volver);
+    }
+
+    // "volver" solo puede ser "dashboard" o una query string simple de la
+    // agenda (vista, filtros, pagina): nunca una URL arbitraria.
+    private String redirigir(String volver) {
+        if ("dashboard".equals(volver)) {
+            return "redirect:/doctor/dashboard";
+        }
+        if (volver != null && volver.matches("[A-Za-z0-9=&%._+-]{1,300}")) {
+            return "redirect:/doctor/citas?" + volver;
+        }
         return "redirect:/doctor/citas";
     }
 

@@ -59,4 +59,13 @@ class LandingIntegrationTest {
         assertThat(response.getRedirectedUrl()).isNull();
         mvc.perform(get("/cliente/dashboard")).andExpect(redirectedUrl("/login"));
     }
+
+    @Test
+    void loginOcultaAccesosDemoPorDefectoYConservaSuTitulo() throws Exception {
+        String html = mvc.perform(get("/login"))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(html).contains("<html lang=\"es\">", "<title>Iniciar sesión - Luas Pets</title>")
+            .containsOnlyOnce("<head>")
+            .doesNotContain("Modo demostración", "cliente123");
+    }
 }

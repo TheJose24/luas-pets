@@ -1,105 +1,151 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
-    <title>Registrar mascota - Luas Pets</title>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
+    <title>Mascota - Luas Pets</title>
+    <link rel="stylesheet" th:href="@{/css/formularios.css}" href="/css/formularios.css">
 </head>
 <body>
 
 <div th:replace="~{fragments/layout :: sidebar('cliente', 'mascotas')}"></div>
 
 <div class="lp-main">
-    <div th:replace="~{fragments/layout :: topbar('Registrar mascota')}"></div>
-    <div th:replace="~{fragments/layout :: breadcrumb('Mis mascotas', '/cliente/mascotas', 'Nueva mascota')}"></div>
+    <div th:replace="~{fragments/layout :: topbar(${esEdicion} ? 'Editar mascota' : 'Registrar mascota')}"></div>
+    <div th:replace="~{fragments/layout :: breadcrumb('Mis mascotas', '/cliente/mascotas', ${esEdicion} ? 'Editar mascota' : 'Nueva mascota')}"></div>
 
     <div class="container-fluid p-4 pt-2">
-        <a th:href="@{/cliente/mascotas}" class="lp-btn-outline mb-3 d-inline-block">
+        <a th:href="${esEdicion} ? @{/cliente/mascotas/{id}(id=${mascota.id})} : @{/cliente/mascotas}" class="lp-btn-outline mb-3 d-inline-block">
             <i class="bi bi-arrow-left me-1"></i>Volver
         </a>
 
         <div class="mb-4">
-            <h1 class="lp-page-title">Registrar nueva mascota</h1>
-            <p class="lp-page-subtitle">Completa los datos de tu mascota para agendar citas y llevar su historial médico.</p>
+            <h1 class="lp-page-title" th:text="${esEdicion} ? 'Editar a ' + ${mascota.nombre} : 'Registrar nueva mascota'">Registrar nueva mascota</h1>
+            <p class="lp-page-subtitle" th:text="${esEdicion} ? 'Actualiza sus datos o cambia su foto.' : 'Completa los datos de tu mascota para agendar citas y llevar su historial médico.'">
+                Completa los datos de tu mascota para agendar citas y llevar su historial médico.</p>
         </div>
 
-        <div class="row justify-content-center">
-            <div class="col-12 col-lg-8">
+        <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-8 col-xxl-7">
                 <div class="lp-card p-4 p-md-5">
-                    <form th:action="@{/cliente/mascotas/nueva}" th:object="${mascota}" method="post"
-                        class="needs-validation" novalidate>
+                    <div class="lp-alert lp-alert-danger" th:if="${error}">
+                        <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+                    </div>
+                    <form th:action="${esEdicion} ? @{/cliente/mascotas/{id}/editar(id=${mascota.id})} : @{/cliente/mascotas/nueva}"
+                        th:object="${mascota}" method="post" enctype="multipart/form-data"
+                        class="needs-validation" novalidate data-submit-once>
 
-                        <div class="row g-3">
-                            <div class="col-12 col-md-6">
-                                <label for="nombre" class="form-label fw-medium">Nombre</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-white"><i class="bi bi-tag"></i></span>
-                                    <input type="text" class="form-control" id="nombre" th:field="*{nombre}" required />
-                                    <div class="invalid-feedback">Ingresa el nombre de tu mascota</div>
+                        <!-- Foto -->
+                        <div class="lp-photo-upload mb-4" data-photo-upload
+                            th:with="fotoActual=${mascota.fotoUrl != null and !#strings.isEmpty(mascota.fotoUrl)} ? ${mascota.fotoUrl} : null">
+                            <label for="foto" class="lp-photo-drop" data-photo-drop>
+                                <img th:src="${fotoActual}" th:classappend="${fotoActual == null} ? 'd-none'" alt="Foto de la mascota" data-photo-img />
+                                <span class="lp-photo-empty" th:classappend="${fotoActual != null} ? 'd-none'" data-photo-empty>
+                                    <i class="bi bi-camera"></i>
+                                </span>
+                            </label>
+                            <div class="flex-grow-1">
+                                <p class="fw-semibold mb-1" style="color: var(--lp-ink);">Foto de tu mascota <span class="fw-normal small" style="color: var(--lp-muted);">(opcional)</span></p>
+                                <p class="small mb-2" style="color: var(--lp-body);">Toma una foto con tu celular o elige una de tu galería. JPG, PNG o WebP.</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <label for="foto" class="lp-btn-outline lp-btn-sm mb-0" role="button">
+                                        <i class="bi bi-upload me-1"></i><span data-photo-label th:text="${fotoActual != null} ? 'Cambiar foto' : 'Subir foto'">Subir foto</span>
+                                    </label>
+                                    <button type="button" class="lp-btn-link-danger" data-photo-clear
+                                        th:classappend="${fotoActual == null} ? 'd-none'">Quitar foto</button>
                                 </div>
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label for="especie" class="form-label fw-medium">Especie</label>
-                                <select class="form-select" id="especie" th:field="*{especie}" required>
-                                    <option value="">Selecciona una especie</option>
-                                    <option value="Perro">Perro</option>
-                                    <option value="Gato">Gato</option>
-                                    <option value="Ave">Ave</option>
-                                    <option value="Roedor">Roedor</option>
-                                    <option value="Otro">Otro</option>
-                                </select>
-                                <div class="invalid-feedback">Selecciona una especie</div>
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label for="raza" class="form-label fw-medium">Raza</label>
-                                <input type="text" class="form-control" id="raza" th:field="*{raza}" />
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label for="sexo" class="form-label fw-medium">Sexo</label>
-                                <select class="form-select" id="sexo" th:field="*{sexo}">
-                                    <option value="">Sin especificar</option>
-                                    <option value="MACHO">Macho</option>
-                                    <option value="HEMBRA">Hembra</option>
-                                </select>
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label for="fechaNacimiento" class="form-label fw-medium">Fecha de nacimiento</label>
-                                <input type="date" class="form-control" id="fechaNacimiento" th:field="*{fechaNacimiento}" />
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label for="peso" class="form-label fw-medium">Peso (kg)</label>
-                                <input type="number" step="0.01" min="0.1" max="200" class="form-control" id="peso"
-                                    th:field="*{peso}" />
-                                <div class="invalid-feedback">Ingresa un peso válido entre 0.1 y 200 kg</div>
-                            </div>
-                            <div class="col-12">
-                                <label for="alergias" class="form-label fw-medium">Alergias conocidas</label>
-                                <textarea class="form-control" id="alergias" th:field="*{alergias}" rows="2"></textarea>
-                                <div class="form-text">Opcional. Indica cualquier alergia o intolerancia conocida de tu mascota.</div>
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label for="fotoUrl" class="form-label fw-medium">Foto de la mascota (URL)</label>
-                                <input type="text" class="form-control" id="fotoUrl" th:field="*{fotoUrl}" />
-                                <div class="form-text">
-                                    Pega la URL de una imagen (debe empezar por https://). Si lo dejas vacío se usará una imagen por defecto.
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="lp-data-box d-inline-flex align-items-center gap-3" id="previewWrapper" style="display: none;">
-                                    <img id="previewFoto" src="" alt="Vista previa" style="width: 64px; height: 64px; object-fit: cover; border-radius: 10px;" />
-                                    <span class="small" style="color: var(--lp-body);">Vista previa de la imagen</span>
-                                </div>
+                                <input type="file" id="foto" name="foto" class="visually-hidden" data-photo-input
+                                    accept="image/jpeg,image/png,image/webp" />
+                                <input type="hidden" name="quitarFoto" value="false" data-photo-remove />
+                                <div class="small mt-2 text-danger d-none" data-photo-error role="alert"></div>
                             </div>
                         </div>
 
-                        <div class="d-flex justify-content-end gap-2 mt-4">
-                            <a th:href="@{/cliente/mascotas}" class="lp-btn-outline">
-                                <i class="bi bi-arrow-left me-1"></i>Volver
-                            </a>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="nombre" class="form-label fw-medium">Nombre <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nombre" th:field="*{nombre}" maxlength="60"
+                                    placeholder="Ej. Firulais" autocomplete="off" required />
+                                <div class="invalid-feedback">Ingresa el nombre de tu mascota</div>
+                            </div>
+
+                            <div class="col-12">
+                                <span class="form-label fw-medium d-block" id="especieLabel">Especie <span class="text-danger">*</span></span>
+                                <div class="lp-choice-grid" role="radiogroup" aria-labelledby="especieLabel">
+                                    <th:block th:each="op : ${ {'Perro','Gato','Ave','Roedor','Otro'} }"
+                                        th:with="icono=${op == 'Perro'} ? '🐶' : (${op == 'Gato'} ? '🐱' : (${op == 'Ave'} ? '🐦' : (${op == 'Roedor'} ? '🐹' : '🐾')))">
+                                        <input type="radio" class="btn-check" name="especie" th:id="'especie' + ${op}" th:value="${op}"
+                                            th:checked="${mascota.especie == op}" required />
+                                        <label class="lp-choice" th:for="'especie' + ${op}">
+                                            <span class="lp-choice-emoji" aria-hidden="true" th:text="${icono}">🐾</span>
+                                            <span th:text="${op}">Perro</span>
+                                        </label>
+                                    </th:block>
+                                </div>
+                                <div class="small text-danger mt-1 d-none" data-especie-error>Selecciona una especie</div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label for="raza" class="form-label fw-medium">Raza</label>
+                                <input type="text" class="form-control" id="raza" th:field="*{raza}" list="razasSugeridas"
+                                    maxlength="60" placeholder="Ej. Mestizo" autocomplete="off" />
+                                <datalist id="razasSugeridas"></datalist>
+                                <div class="form-text">Escribe o elige una sugerencia. Si no la sabes, pon "Mestizo".</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <span class="form-label fw-medium d-block" id="sexoLabel">Sexo</span>
+                                <div class="lp-segmented" role="radiogroup" aria-labelledby="sexoLabel">
+                                    <input type="radio" class="btn-check" name="sexo" id="sexoMacho" value="MACHO" th:checked="${mascota.sexo != null and mascota.sexo.name() == 'MACHO'}" />
+                                    <label for="sexoMacho"><i class="bi bi-gender-male me-1"></i>Macho</label>
+                                    <input type="radio" class="btn-check" name="sexo" id="sexoHembra" value="HEMBRA" th:checked="${mascota.sexo != null and mascota.sexo.name() == 'HEMBRA'}" />
+                                    <label for="sexoHembra"><i class="bi bi-gender-female me-1"></i>Hembra</label>
+                                    <input type="radio" class="btn-check" name="sexo" id="sexoNs" value="" th:checked="${mascota.sexo == null}" />
+                                    <label for="sexoNs">No sé</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="fechaNacimiento" class="form-label fw-medium">Fecha de nacimiento</label>
+                                <input type="date" class="form-control" id="fechaNacimiento" th:field="*{fechaNacimiento}"
+                                    th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}" />
+                                <div class="form-text">Si no la sabes exacta, pon una fecha aproximada.</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="peso" class="form-label fw-medium">Peso</label>
+                                <div class="input-group">
+                                    <input type="number" step="0.1" min="0.1" max="200" class="form-control" id="peso"
+                                        th:field="*{peso}" inputmode="decimal" placeholder="Ej. 12.5" />
+                                    <span class="input-group-text bg-white">kg</span>
+                                    <div class="invalid-feedback">Ingresa un peso entre 0.1 y 200 kg</div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label for="alergias" class="form-label fw-medium">Alergias conocidas</label>
+                                <textarea class="form-control" id="alergias" th:field="*{alergias}" rows="2" maxlength="255"
+                                    placeholder="Ej. Alergia al pollo, sensibilidad a la penicilina"></textarea>
+                                <div class="form-text">Opcional. El doctor lo verá antes de cada consulta.</div>
+                            </div>
+                        </div>
+
+                        <div class="lp-form-actions gap-2">
+                            <a th:href="${esEdicion} ? @{/cliente/mascotas/{id}(id=${mascota.id})} : @{/cliente/mascotas}" class="lp-btn-outline">Cancelar</a>
                             <button type="submit" class="lp-btn-primary border-0">
-                                <i class="bi bi-check-lg me-1"></i>Registrar mascota
+                                <i class="bi bi-check-lg me-1"></i><span th:text="${esEdicion} ? 'Guardar cambios' : 'Registrar mascota'">Registrar mascota</span>
                             </button>
                         </div>
                     </form>
                 </div>
+            </div>
+                    <div class="col-12 col-lg-4 col-xxl-5">
+                <aside class="lp-card lp-help-card p-4">
+                    <div class="lp-section-head mb-3">
+                        <span class="lp-section-head-icon"><i class="bi bi-lightbulb"></i></span>
+                        <h2 class="lp-section-title mb-0 align-self-center">Consejos</h2>
+                    </div>
+                    <ul class="lp-help-list">
+                        <li><i class="bi bi-clipboard2-pulse"></i><span>Registra las <strong>alergias</strong> conocidas: el doctor las verá antes de cada consulta.</span></li>
+                        <li><i class="bi bi-speedometer2"></i><span>Un <strong>peso aproximado</strong> está bien; se actualiza en cada visita.</span></li>
+                        <li><i class="bi bi-image"></i><span>La foto es opcional. Si no agregas una, usaremos una imagen según la especie.</span></li>
+                    </ul>
+                </aside>
             </div>
         </div>
     </div>
@@ -107,21 +153,38 @@
 
 <div th:replace="~{fragments/layout :: scripts}"></div>
 
+<script th:src="@{/js/formularios.js}" src="/js/formularios.js"></script>
 <script>
-    var inputFoto = document.getElementById('fotoUrl');
-    var previewWrapper = document.getElementById('previewWrapper');
-    var previewFoto = document.getElementById('previewFoto');
-    if (inputFoto) {
-        inputFoto.addEventListener('input', function () {
-            var url = this.value.trim();
-            if (url) {
-                previewFoto.src = url;
-                previewWrapper.style.display = 'inline-flex';
-            } else {
-                previewWrapper.style.display = 'none';
+    (function () {
+        // Sugerencias de raza según la especie elegida.
+        var razas = {
+            Perro: ['Mestizo', 'Labrador', 'Golden Retriever', 'Bulldog Francés', 'Beagle', 'Schnauzer', 'Pastor Alemán', 'Poodle', 'Chihuahua', 'Shih Tzu', 'Pug', 'Husky Siberiano'],
+            Gato: ['Mestizo', 'Siamés', 'Persa', 'Maine Coon', 'Angora', 'Bengalí', 'Ragdoll', 'Británico de pelo corto'],
+            Ave: ['Periquito australiano', 'Canario', 'Cacatúa', 'Agapornis', 'Loro'],
+            Roedor: ['Hámster', 'Cuy', 'Conejo', 'Chinchilla', 'Rata doméstica'],
+            Otro: ['Tortuga', 'Hurón', 'Iguana']
+        };
+        var lista = document.getElementById('razasSugeridas');
+        function actualizar() {
+            var marcada = document.querySelector('input[name="especie"]:checked');
+            lista.innerHTML = '';
+            (razas[marcada ? marcada.value : ''] || []).forEach(function (r) {
+                var o = document.createElement('option');
+                o.value = r;
+                lista.appendChild(o);
+            });
+            var err = document.querySelector('[data-especie-error]');
+            if (marcada && err) err.classList.add('d-none');
+        }
+        document.querySelectorAll('input[name="especie"]').forEach(function (r) { r.addEventListener('change', actualizar); });
+        actualizar();
+        var form = document.querySelector('form[data-submit-once]');
+        form.addEventListener('submit', function (e) {
+            if (!document.querySelector('input[name="especie"]:checked')) {
+                document.querySelector('[data-especie-error]').classList.remove('d-none');
             }
         });
-    }
+    })();
 </script>
 </body>
 </html>

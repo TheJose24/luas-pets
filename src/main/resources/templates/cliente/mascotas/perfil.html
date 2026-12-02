@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Expediente clínico - Luas Pets</title>
 </head>
 <body>
@@ -8,10 +9,22 @@
 <div th:replace="~{fragments/layout :: sidebar('cliente', 'mascotas')}"></div>
 
 <div class="lp-main">
-    <div th:replace="~{fragments/layout :: topbar('Portal Cliente')}"></div>
+    <div th:replace="~{fragments/layout :: topbar('Perfil de mascota')}"></div>
     <div th:replace="~{fragments/layout :: breadcrumb('Mis mascotas', '/cliente/mascotas', ${expediente.nombre})}"></div>
 
     <div class="container-fluid p-4 pt-2">
+
+        <div class="lp-alert lp-alert-success lp-next-step" th:if="${param.nueva}">
+            <i class="bi bi-check-circle"></i>
+            <span class="flex-grow-1"><strong th:text="${expediente.nombre} + ' ya está registrado.'">Ya está registrado.</strong>
+                ¿Agendamos su primera cita?</span>
+            <a th:href="@{/cliente/citas/nueva(mascotaId=${expediente.id})}" class="lp-btn-primary lp-btn-sm">
+                <i class="bi bi-calendar-plus me-1"></i>Agendar cita
+            </a>
+        </div>
+        <div class="lp-alert lp-alert-success" th:if="${param.actualizada}">
+            <i class="bi bi-check-circle"></i> Datos actualizados correctamente.
+        </div>
 
         <!-- A) CABECERA -->
         <div class="lp-card p-4 mb-4">
@@ -33,16 +46,31 @@
                 </div>
 
                 <div class="d-flex flex-column flex-sm-row gap-2 flex-shrink-0 w-100 w-lg-auto">
-                    <a th:href="@{/cliente/citas/nueva}" class="lp-btn-primary text-center w-100 w-sm-auto">
+                    <a th:href="@{/cliente/citas/nueva(mascotaId=${expediente.id})}" class="lp-btn-primary text-center w-100 w-sm-auto">
                         <i class="bi bi-calendar-plus me-1"></i>Agendar cita
                     </a>
-                    <a th:href="@{/cliente/mascotas/{id}/expediente.pdf(id=${expediente.id})}"
-                        class="lp-btn-outline text-center w-100 w-sm-auto">
-                        <i class="bi bi-file-earmark-pdf me-1"></i>Descargar expediente
+                    <a th:href="@{/cliente/mascotas/{id}/editar(id=${expediente.id})}" class="lp-btn-outline text-center w-100 w-sm-auto">
+                        <i class="bi bi-pencil me-1"></i>Editar
                     </a>
-                    <a th:href="@{/cliente/mascotas}" class="lp-btn-outline text-center w-100 w-sm-auto">
-                        <i class="bi bi-arrow-left me-1"></i>Volver
-                    </a>
+                    <div class="dropdown">
+                        <button type="button" class="lp-btn-outline w-100" data-bs-toggle="dropdown" aria-expanded="false"
+                            aria-label="Más opciones">
+                            <i class="bi bi-three-dots"></i><span class="d-sm-none ms-1">Más opciones</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                            <li>
+                                <a class="dropdown-item" th:href="@{/cliente/mascotas/{id}/expediente.pdf(id=${expediente.id})}">
+                                    <i class="bi bi-file-earmark-pdf me-2"></i>Descargar expediente (PDF)
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#modalBajaMascota">
+                                    <i class="bi bi-archive me-2"></i>Dar de baja
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>
@@ -119,7 +147,7 @@
                     <div th:if="${#lists.isEmpty(citas)}" class="lp-empty-state py-4">
                         <i class="bi bi-calendar-x"></i>
                         <p class="mb-3">Aún no tiene citas registradas.</p>
-                        <a th:href="@{/cliente/citas/nueva}" class="lp-btn-primary">Agendar cita</a>
+                        <a th:href="@{/cliente/citas/nueva(mascotaId=${expediente.id})}" class="lp-btn-primary">Agendar cita</a>
                     </div>
 
                     <div th:unless="${#lists.isEmpty(citas)}" class="d-flex flex-column gap-3">
@@ -134,7 +162,7 @@
                                 th:classappend="${cita.estado.name() == 'PENDIENTE'} ? 'lp-badge-warning' :
                                                  (${cita.estado.name() == 'CONFIRMADA'} ? 'lp-badge-info' :
                                                  (${cita.estado.name() == 'ATENDIDA'} ? 'lp-badge-success' : 'lp-badge-secondary'))"
-                                th:text="${cita.estado}">Estado</span>
+                                th:text="${cita.estado.etiqueta}">Estado</span>
                         </div>
                     </div>
                 </div>
@@ -222,6 +250,26 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalBajaMascota" tabindex="-1" aria-labelledby="modalBajaMascotaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0" style="border-radius: 16px;">
+            <div class="modal-body p-4">
+                <h2 class="h5 fw-bold mb-2" id="modalBajaMascotaLabel" style="color: var(--lp-ink);"
+                    th:text="'¿Dar de baja a ' + ${expediente.nombre} + '?'">¿Dar de baja?</h2>
+                <p class="mb-0" style="color: var(--lp-body);">
+                    Dejará de aparecer en tus mascotas y no podrás agendarle citas. Su historial clínico se conserva en la clínica.
+                </p>
+            </div>
+            <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                <button type="button" class="lp-btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                <form th:action="@{/cliente/mascotas/{id}/baja(id=${expediente.id})}" method="post" data-submit-once>
+                    <button type="submit" class="lp-btn-danger-outline">Sí, dar de baja</button>
+                </form>
             </div>
         </div>
     </div>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Mi agenda - Luas Pets</title>
 </head>
 <body>
@@ -8,7 +9,7 @@
 <div th:replace="~{fragments/layout :: sidebar('doctor', 'citas')}"></div>
 
 <div class="lp-main">
-    <div th:replace="~{fragments/layout :: topbar('Portal Veterinario')}"></div>
+    <div th:replace="~{fragments/layout :: topbar('Mi agenda')}"></div>
     <div th:replace="~{fragments/layout :: breadcrumb(null, null, 'Mi agenda')}"></div>
 
     <div class="container-fluid p-4 pt-2">
@@ -18,7 +19,7 @@
                 <p class="lp-page-subtitle">Consulta y atiende las citas asignadas a ti.</p>
             </div>
             <span class="lp-chip flex-shrink-0"
-                th:text="${(vista == 'calendario' ? semana.totalCitasSemana : page.totalElements)} + ' citas filtradas'">0 citas filtradas</span>
+                th:with="totalFiltradas=${vista == 'calendario' ? semana.totalCitasSemana : page.totalElements}" th:text="${totalFiltradas} + (${totalFiltradas == 1} ? ' cita filtrada' : ' citas filtradas')">0 citas filtradas</span>
         </div>
 
         <div class="lp-alert lp-alert-success" th:if="${param.atendida}">
@@ -107,7 +108,7 @@
                                         th:classappend="${cita.estado.name() == 'PENDIENTE'} ? 'lp-badge-warning' :
                                                          (${cita.estado.name() == 'CONFIRMADA'} ? 'lp-badge-info' :
                                                          (${cita.estado.name() == 'ATENDIDA'} ? 'lp-badge-success' : 'lp-badge-secondary'))"
-                                        th:text="${cita.estado}">Estado</span>
+                                        th:text="${cita.estado.etiqueta}">Estado</span>
                                 </td>
                                 <td>
                                     <div class="d-flex flex-wrap gap-2">
@@ -152,6 +153,24 @@
                                                 </div>
                                             </div>
                                         </th:block>
+
+                                        <th:block th:if="${cita.estado.name() == 'PENDIENTE' or cita.estado.name() == 'CONFIRMADA'}"
+                                            th:with="descCita=${cita.mascota.nombre + ' (' + #temporals.format(cita.fechaHora, 'dd/MM/yyyy HH:mm') + ')'},
+                                                     volverCita=${'vista=lista' + queryFiltros + '&page=' + page.number}">
+                                            <button type="button" class="lp-btn-outline btn-sm py-1 px-2"
+                                                th:if="${cita.fechaHora.isBefore(ahora)}"
+                                                data-bs-toggle="modal" data-bs-target="#modalNoAsistio"
+                                                th:data-accion="@{/doctor/citas/{id}/no-asistio(id=${cita.id})}"
+                                                th:data-descripcion="${descCita}" th:data-volver="${volverCita}">
+                                                <i class="bi bi-person-x me-1"></i>No asistió
+                                            </button>
+                                            <button type="button" class="lp-btn-danger-outline btn-sm py-1 px-2"
+                                                data-bs-toggle="modal" data-bs-target="#modalCancelarCita"
+                                                th:data-accion="@{/doctor/citas/{id}/cancelar(id=${cita.id})}"
+                                                th:data-descripcion="${descCita}" th:data-volver="${volverCita}">
+                                                <i class="bi bi-x-circle me-1"></i>Cancelar
+                                            </button>
+                                        </th:block>
                                     </div>
                                 </td>
                             </tr>
@@ -165,6 +184,7 @@
     </div>
 </div>
 
+<th:block th:replace="~{fragments/calendario :: modalesCita(false)}"></th:block>
 <div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>

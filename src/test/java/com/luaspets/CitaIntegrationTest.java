@@ -712,7 +712,8 @@ class CitaIntegrationTest {
 
         Cita citaReprogramada = citaRepository.findById(cita.getId()).orElseThrow();
         assertThat(citaReprogramada.getFechaHora()).isEqualTo(nuevaFecha);
-        assertThat(citaReprogramada.getEstado()).isEqualTo(EstadoCita.CONFIRMADA);
+        // El doctor confirmo el horario anterior: al moverla vuelve a PENDIENTE.
+        assertThat(citaReprogramada.getEstado()).isEqualTo(EstadoCita.PENDIENTE);
 
         mvc().perform(post("/cliente/citas/{id}/cancelar", cita.getId()).with(csrf()).session(sesionCliente))
                 .andExpect(status().is3xxRedirection())
@@ -927,5 +928,140 @@ class CitaIntegrationTest {
 
         assertThat(citaRepository.findById(otraCitaPasada.getId()).orElseThrow().getEstado())
                 .isEqualTo(EstadoCita.ATENDIDA);
+    }
+
+    private Cita nuevaCita(Mascota mascota, Usuario doctor, LocalDateTime fechaHora, String motivo) {
+        Cita cita = new Cita();
+        cita.setMascota(mascota);
+        cita.setDoctor(doctor);
+        cita.setFechaHora(fechaHora);
+        cita.setMotivo(motivo);
+        return cita;
+    }
+
+    @Test
+    void atenderUnaCitaCanceladaEsRechazado() throws Exception {
+        registrarYLoguearCliente("atender.cancelada@test.com");
+        Usuario cliente = usuarioRepository.findByEmail("atender.cancelada@test.com").orElseThrow();
+        Mascota mascota = crearMascotaPara(cliente);
+        Cita cita = citaService.agendarCita(nuevaCita(mascota, doctorSeed(), fechaFutura(2), "Se cancelara"));
+        citaService.cancelarCita(cita.getId());
+
+        MockHttpSession sesionDoctor = loguearComo("doctor@luaspets.com", "doctor123");
+        mvc().perform(get("/doctor/citas/{id}/atender", cita.getId()).session(sesionDoctor))
+                .andExpect(redirectedUrl("/doctor/citas"))
+                .andExpect(flash().attribute("error", "Solo se pueden atender citas pendientes o confirmadas"));
+
+        mvc().perform(post("/doctor/citas/{id}/atender", cita.getId()).with(csrf()).session(sesionDoctor)
+                        .param("diagnostico", "No deberia guardarse")
+                        .param("tratamiento", "Ninguno"))
+                .andExpect(redirectedUrl("/doctor/citas/" + cita.getId() + "/atender"))
+                .andExpect(flash().attribute("error", "Solo se pueden atender citas pendientes o confirmadas"));
+
+        assertThat(citaRepository.findById(cita.getId()).orElseThrow().getEstado()).isEqualTo(EstadoCita.CANCELADA);
+        assertThrows(BusinessException.class, () -> citaService.marcarComoAtendida(cita.getId()));
+    }
+
+    @Test
+    void cancelarDosVecesLaMismaCitaEsRechazado() throws Exception {
+        registrarYLoguearCliente("cancela.doble@test.com");
+        Usuario cliente = usuarioRepository.findByEmail("cancela.doble@test.com").orElseThrow();
+        Mascota mascota = crearMascotaPara(cliente);
+        Cita cita = citaService.agendarCita(nuevaCita(mascota, doctorSeed(), fechaFutura(2), "Cancelar dos veces"));
+        citaService.cancelarCita(cita.getId());
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> citaService.cancelarCita(cita.getId()));
+        assertThat(ex.getMessage()).isEqualTo("La cita ya está cancelada");
+    }
+
+    @Test
+    void motivoDeMasDe255CaracteresEsRechazadoSinError500() throws Exception {
+        MockHttpSession session = registrarYLoguearCliente("motivo.largo@test.com");
+        Usuario cliente = usuarioRepository.findByEmail("motivo.largo@test.com").orElseThrow();
+        Mascota mascota = crearMascotaPara(cliente);
+
+        mvc().perform(post("/cliente/citas/nueva").with(csrf()).session(session)
+                        .param("mascotaId", mascota.getId().toString())
+                        .param("doctorId", doctorSeed().getId().toString())
+                        .param("fechaHora", fechaFuturaTexto(2))
+                        .param("motivo", "a".repeat(256)))
+                .andExpect(redirectedUrl("/cliente/citas/nueva"))
+                .andExpect(flash().attribute("error", "El motivo no puede superar los 255 caracteres"));
+
+        assertThat(citaRepository.findByMascotaClienteIdOrderByFechaHoraDesc(cliente.getId())).isEmpty();
+    }
+
+    @Test
+    void lasCitasSeAgendanSoloEnTurnosDe30Minutos() throws Exception {
+        registrarYLoguearCliente("grilla.turnos@test.com");
+        Usuario cliente = usuarioRepository.findByEmail("grilla.turnos@test.com").orElseThrow();
+        Mascota mascota = crearMascotaPara(cliente);
+        Usuario doctor = doctorSeed();
+
+        Cita guardada = citaService.agendarCita(nuevaCita(mascota, doctor, fechaFutura(2), "Turno de las 14:00"));
+
+        // 14:15 se solapaba con la cita de las 14:00 y antes se aceptaba porque
+        // la comprobacion de doctor ocupado solo compara el minuto exacto.
+        BusinessException ex = assertThrows(BusinessException.class, () -> citaService
+                .agendarCita(nuevaCita(mascota, doctor, fechaFutura(2).withMinute(15), "Solapada")));
+        assertThat(ex.getMessage())
+                .isEqualTo("Las citas se agendan en intervalos de 30 minutos (por ejemplo 10:00 o 10:30)");
+
+        assertThrows(BusinessException.class,
+                () -> citaService.reprogramarCita(guardada.getId(), fechaFutura(3).withMinute(45)));
+
+        Cita mediaHora = citaService.agendarCita(nuevaCita(mascota, doctor, fechaFutura(2).withMinute(30), "14:30"));
+        assertThat(mediaHora.getId()).isNotNull();
+    }
+
+    @Test
+    void agendarConMasDeSeisMesesDeAnticipacionEsRechazado() throws Exception {
+        registrarYLoguearCliente("anticipacion.maxima@test.com");
+        Usuario cliente = usuarioRepository.findByEmail("anticipacion.maxima@test.com").orElseThrow();
+        Mascota mascota = crearMascotaPara(cliente);
+
+        LocalDateTime lejana = LocalDateTime.now().plusMonths(7).withHour(14).withMinute(0).withSecond(0).withNano(0);
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> citaService.agendarCita(nuevaCita(mascota, doctorSeed(), lejana, "Muy lejos")));
+        assertThat(ex.getMessage()).isEqualTo("Las citas solo pueden agendarse con hasta 6 meses de anticipación");
+    }
+
+    @Test
+    void agendarConDoctorInactivoOMascotaInactivaEsRechazado() throws Exception {
+        registrarYLoguearCliente("inactivos.cita@test.com");
+        Usuario cliente = usuarioRepository.findByEmail("inactivos.cita@test.com").orElseThrow();
+        Mascota mascota = crearMascotaPara(cliente);
+
+        Usuario doctor = doctorSecundarioSeed();
+        doctor.setActivo(false);
+        usuarioRepository.save(doctor);
+        BusinessException exDoctor = assertThrows(BusinessException.class,
+                () -> citaService.agendarCita(nuevaCita(mascota, doctor, fechaFutura(2), "Doctor inactivo")));
+        assertThat(exDoctor.getMessage()).isEqualTo("El doctor seleccionado no está disponible");
+
+        mascota.setEstado(EstadoMascota.INACTIVO);
+        mascotaRepository.save(mascota);
+        BusinessException exMascota = assertThrows(BusinessException.class,
+                () -> citaService.agendarCita(nuevaCita(mascota, doctorSeed(), fechaFutura(2), "Mascota inactiva")));
+        assertThat(exMascota.getMessage()).isEqualTo("No se pueden agendar citas para una mascota inactiva");
+    }
+
+    @Test
+    void reprogramarUnaCitaConfirmadaLaDevuelveAPendiente() throws Exception {
+        registrarYLoguearCliente("reprograma.confirmada@test.com");
+        Usuario cliente = usuarioRepository.findByEmail("reprograma.confirmada@test.com").orElseThrow();
+        Mascota mascota = crearMascotaPara(cliente);
+        Cita cita = citaService.agendarCita(nuevaCita(mascota, doctorSeed(), fechaFutura(2), "Confirmada"));
+        citaService.confirmarCita(cita.getId());
+
+        Cita reprogramada = citaService.reprogramarCita(cita.getId(), fechaFutura(4));
+        assertThat(reprogramada.getEstado()).isEqualTo(EstadoCita.PENDIENTE);
+    }
+
+    @Test
+    void citaInexistenteDevuelve404() throws Exception {
+        MockHttpSession session = registrarYLoguearCliente("cita.inexistente@test.com");
+        mvc().perform(get("/cliente/citas/{id}/reprogramar", 999999L).session(session))
+                .andExpect(status().isNotFound());
     }
 }

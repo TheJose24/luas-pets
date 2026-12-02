@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Contraseña temporal recien generada: llega como flash y se muestra UNA vez. -->
+<div th:fragment="passwordTemporal" class="lp-alert lp-alert-success lp-temp-password" th:if="${passwordTemporal}" role="status">
+    <i class="bi bi-key"></i>
+    <div>
+        <p class="mb-1">Contraseña restablecida para <strong th:text="${passwordTemporalPara}">usuario</strong>.</p>
+        <p class="mb-1">Contraseña temporal:
+            <code class="lp-temp-password-code" th:text="${passwordTemporal}">xxxxxxxxxx</code>
+        </p>
+        <p class="mb-0 small">Dísela ahora: no se volverá a mostrar. Sus sesiones abiertas se cerraron y
+            puede cambiarla desde <strong>Mi perfil</strong> al entrar.</p>
+    </div>
+</div>
+
+<!-- Boton + modal de confirmacion para restablecer la contraseña de un usuario. -->
+<th:block th:fragment="restablecer(id, nombre, accion)">
+    <button type="button" class="btn btn-sm btn-outline-secondary"
+        data-bs-toggle="modal" th:attr="data-bs-target=|#modalRestablecer${id}|">
+        <i class="bi bi-key me-1"></i>Restablecer contraseña
+    </button>
+    <div class="modal fade" th:id="|modalRestablecer${id}|" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form th:action="@{${accion}}" method="post" data-submit-once>
+                    <div class="modal-header">
+                        <h5 class="modal-title">Restablecer contraseña</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        Se generará una contraseña temporal para <strong th:text="${nombre}">usuario</strong>
+                        y se cerrarán sus sesiones abiertas. La verás una sola vez para entregársela.
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="lp-btn-primary border-0">
+                            <i class="bi bi-key me-1"></i>Generar contraseña
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+</body>
+</html>

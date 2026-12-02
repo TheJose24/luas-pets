@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Gestión de citas - Luas Pets</title>
 </head>
 <body>
@@ -8,7 +9,7 @@
 <div th:replace="~{fragments/layout :: sidebar('admin', 'citas')}"></div>
 
 <div class="lp-main">
-    <div th:replace="~{fragments/layout :: topbar('Panel Administrativo')}"></div>
+    <div th:replace="~{fragments/layout :: topbar('Citas')}"></div>
     <div th:replace="~{fragments/layout :: breadcrumb(null, null, 'Citas')}"></div>
 
     <div class="container-fluid p-4 pt-2">
@@ -123,9 +124,10 @@
                                         th:classappend="${cita.estado.name() == 'PENDIENTE'} ? 'lp-badge-warning' :
                                                          (${cita.estado.name() == 'CONFIRMADA'} ? 'lp-badge-info' :
                                                          (${cita.estado.name() == 'ATENDIDA'} ? 'lp-badge-success' : 'lp-badge-secondary'))"
-                                        th:text="${cita.estado}">Estado</span>
+                                        th:text="${cita.estado.etiqueta}">Estado</span>
                                 </td>
                                 <td>
+                                    <div class="d-flex flex-wrap gap-2">
                                     <th:block th:if="${cita.estado.name() == 'PENDIENTE'}">
                                         <form th:id="|formConfirmarCita${cita.id}|"
                                             th:action="@{/admin/citas/{id}/confirmar(id=${cita.id})}" method="post" class="d-none">
@@ -164,6 +166,14 @@
                                             </div>
                                         </div>
                                     </th:block>
+                                    <button type="button" class="lp-btn-danger-outline btn-sm py-1 px-2"
+                                        th:if="${cita.estado.name() == 'PENDIENTE' or cita.estado.name() == 'CONFIRMADA'}"
+                                        data-bs-toggle="modal" data-bs-target="#modalCancelarCita"
+                                        th:data-accion="@{/admin/citas/{id}/cancelar(id=${cita.id})}"
+                                        th:data-descripcion="${cita.mascota.nombre + ' (' + #temporals.format(cita.fechaHora, 'dd/MM/yyyy HH:mm') + ')'}">
+                                        <i class="bi bi-x-circle me-1"></i>Cancelar
+                                    </button>
+                                    </div>
                                 </td>
                             </tr>
                         </tbody>
@@ -176,6 +186,7 @@
     </div>
 </div>
 
+<th:block th:if="${vista != 'calendario'}" th:insert="~{fragments/calendario :: modalesCita(true)}"></th:block>
 <div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>

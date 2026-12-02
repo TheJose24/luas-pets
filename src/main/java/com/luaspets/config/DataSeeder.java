@@ -8,6 +8,7 @@ import java.util.List;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import com.luaspets.model.Cita;
@@ -33,6 +34,7 @@ import com.luaspets.repository.ProductoRepository;
 import com.luaspets.repository.UsuarioRepository;
 
 @Component
+@Order(10)
 public class DataSeeder implements CommandLineRunner {
 
     private final UsuarioRepository usuarioRepository;

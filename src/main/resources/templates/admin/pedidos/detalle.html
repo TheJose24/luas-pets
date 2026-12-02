@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Detalle del pedido - Luas Pets</title>
 </head>
 <body>
@@ -29,9 +30,13 @@
                     <p class="mb-1"><strong>Fecha:</strong>
                         <span th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}"></span>
                     </p>
-                    <p class="mb-0"><strong>Total:</strong>
+                    <p class="mb-1"><strong>Total:</strong>
                         <span style="color: var(--lp-primary); font-weight: 700;"
                             th:text="'S/ ' + ${#numbers.formatDecimal(pedido.total, 1, 2)}"></span>
+                    </p>
+                    <p class="mb-0"><strong>Estado:</strong>
+                        <span class="lp-badge" th:classappend="'lp-badge-' + ${pedido.estado.variante}"
+                            th:text="${pedido.estado.etiqueta}">Estado</span>
                     </p>
                 </div>
             </div>
@@ -44,6 +49,10 @@
                     <p class="mb-0"><strong>Email:</strong> <span th:text="${pedido.cliente.email}"></span></p>
                 </div>
             </div>
+        </div>
+
+        <div class="lp-card p-4 mb-4">
+            <div th:replace="~{fragments/pedido :: timeline(${pedido.estado})}"></div>
         </div>
 
         <div class="row g-4">
@@ -82,16 +91,53 @@
             <div class="col-12 col-lg-4">
                 <div class="lp-card p-4">
                     <h6 class="text-uppercase small text-muted mb-3">Actualizar estado</h6>
-                    <form th:action="@{/admin/pedidos/{id}/estado(id=${pedido.id})}" method="post">
+                    <p class="small mb-0" style="color: var(--lp-body);" th:if="${pedido.estado.name() == 'ENTREGADO'}">
+                        <i class="bi bi-check-circle-fill me-1" style="color: var(--lp-success);"></i>Pedido entregado: no requiere más acciones.
+                    </p>
+                    <p class="small mb-0" style="color: var(--lp-body);" th:if="${pedido.estado.name() == 'CANCELADO'}">
+                        <i class="bi bi-x-circle-fill me-1" style="color: var(--lp-danger);"></i>Pedido cancelado: el stock ya fue devuelto.
+                    </p>
+                    <form th:action="@{/admin/pedidos/{id}/estado(id=${pedido.id})}" method="post" data-submit-once
+                        th:unless="${pedido.estado.name() == 'ENTREGADO' or pedido.estado.name() == 'CANCELADO'}">
                         <select class="form-select mb-3" id="nuevoEstado" name="nuevoEstado">
-                            <option value="PENDIENTE" th:selected="${pedido.estado.name() == 'PENDIENTE'}">Pendiente</option>
-                            <option value="CONFIRMADO" th:selected="${pedido.estado.name() == 'CONFIRMADO'}">Confirmado</option>
-                            <option value="ENTREGADO" th:selected="${pedido.estado.name() == 'ENTREGADO'}">Entregado</option>
+                            <option value="CONFIRMADO" th:if="${pedido.estado.name() == 'PENDIENTE'}" selected>Confirmado</option>
+                            <option value="ENTREGADO">Entregado</option>
                         </select>
                         <button type="submit" class="lp-btn-primary border-0 w-100 text-center">
                             <i class="bi bi-check-lg me-1"></i>Actualizar
                         </button>
                     </form>
+                    <th:block th:if="${pedido.estado.name() == 'PENDIENTE'}">
+                        <button type="button" class="btn btn-outline-danger w-100 mt-2"
+                            data-bs-toggle="modal" data-bs-target="#modalCancelarPedidoAdmin">
+                            <i class="bi bi-x-circle me-1"></i>Cancelar pedido
+                        </button>
+                        <div class="modal fade" id="modalCancelarPedidoAdmin" tabindex="-1"
+                            aria-labelledby="modalCancelarPedidoAdminTitulo" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <form th:action="@{/admin/pedidos/{id}/estado(id=${pedido.id})}" method="post" data-submit-once>
+                                        <input type="hidden" name="nuevoEstado" value="CANCELADO" />
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="modalCancelarPedidoAdminTitulo">Cancelar pedido</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            El pedido <strong th:text="'#' + ${pedido.id}"></strong> de
+                                            <strong th:text="${pedido.cliente.nombre} + ' ' + ${pedido.cliente.apellido}"></strong>
+                                            pasará a Cancelado y sus productos volverán al stock. El cliente recibirá un aviso.
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Volver</button>
+                                            <button type="submit" class="btn btn-danger">
+                                                <i class="bi bi-x-circle me-1"></i>Sí, cancelar pedido
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </th:block>
                 </div>
             </div>
         </div>

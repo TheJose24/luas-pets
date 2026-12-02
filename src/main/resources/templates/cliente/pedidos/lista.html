@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Mis pedidos - Luas Pets</title>
 </head>
 <body>
@@ -59,9 +60,8 @@
                             <td th:text="'S/ ' + ${#numbers.formatDecimal(pedido.total, 1, 2)}">S/ 0.00</td>
                             <td>
                                 <span class="lp-badge"
-                                    th:classappend="${pedido.estado.name() == 'PENDIENTE'} ? 'lp-badge-warning' :
-                                                     (${pedido.estado.name() == 'CONFIRMADO'} ? 'lp-badge-info' : 'lp-badge-success')"
-                                    th:text="${pedido.estado}">Estado</span>
+                                    th:classappend="'lp-badge-' + ${pedido.estado.variante}"
+                                    th:text="${pedido.estado.etiqueta}">Estado</span>
                             </td>
                             <td>
                                 <a th:href="@{/cliente/pedidos/{id}(id=${pedido.id})}"

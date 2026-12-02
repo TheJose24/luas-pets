@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Mascotas - Luas Pets</title>
 </head>
 <body>
@@ -8,7 +9,7 @@
 <div th:replace="~{fragments/layout :: sidebar('admin', 'mascotas')}"></div>
 
 <div class="lp-main">
-    <div th:replace="~{fragments/layout :: topbar('Panel Administrativo')}"></div>
+    <div th:replace="~{fragments/layout :: topbar('Mascotas')}"></div>
     <div th:replace="~{fragments/layout :: breadcrumb(null, null, 'Mascotas')}"></div>
 
     <div class="container-fluid p-4 pt-2">

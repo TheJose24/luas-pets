@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
 
 <!--
@@ -107,6 +107,111 @@
         </div>
     </div>
 </div>
+
+<!--
+    Modales compartidos para que el doctor o el admin cancelen una cita con
+    motivo, o la marquen como "No asistió". Se incluyen una sola vez por
+    página; cada botón que los abre lleva en data-* la URL de destino
+    (data-accion), la descripción de la cita (data-descripcion) y, si aplica,
+    a dónde volver (data-volver). conFiltrosAdmin añade los filtros del
+    listado de admin para que la redirección conserve la vista actual.
+-->
+<th:block th:fragment="modalesCita(conFiltrosAdmin)">
+    <div class="modal fade" id="modalCancelarCita" tabindex="-1" aria-labelledby="modalCancelarCitaTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" method="post" th:action="@{/}" id="formCancelarCita" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalCancelarCitaTitulo">Cancelar cita</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-3">Vas a cancelar la cita de <strong data-cita-descripcion></strong>. El cliente recibirá una notificación con el motivo.</p>
+                    <label for="motivoCancelacion" class="form-label fw-medium">Motivo de la cancelación</label>
+                    <textarea class="form-control" id="motivoCancelacion" name="motivo" rows="3"
+                        minlength="5" maxlength="255" required
+                        placeholder="Ej.: El doctor tuvo una emergencia; por favor agenda otro horario."></textarea>
+                    <div class="invalid-feedback">Escribe un motivo de entre 5 y 255 caracteres.</div>
+                    <input type="hidden" name="volver" value="" />
+                    <th:block th:if="${conFiltrosAdmin}">
+                        <input type="hidden" name="estado" th:value="${estadoSel}" />
+                        <input type="hidden" name="doctorId" th:value="${doctorSel}" />
+                        <input type="hidden" name="especie" th:value="${especieSel}" />
+                        <input type="hidden" name="buscar" th:value="${buscar}" />
+                        <input type="hidden" name="vista" th:value="${vista}" />
+                        <input type="hidden" name="page" th:value="${page != null ? page.number : ''}" />
+                    </th:block>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Volver</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle me-1"></i>Cancelar cita
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalNoAsistio" tabindex="-1" aria-labelledby="modalNoAsistioTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" method="post" th:action="@{/}" id="formNoAsistio">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalNoAsistioTitulo">Marcar como "No asistió"</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    La cita de <strong data-cita-descripcion></strong> quedará cancelada con el motivo
+                    <em>"El paciente no asistió"</em> y el cliente recibirá una notificación.
+                    <input type="hidden" name="volver" value="" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Volver</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-person-x me-1"></i>Sí, no asistió
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            ['modalCancelarCita', 'modalNoAsistio'].forEach(function (id) {
+                var modal = document.getElementById(id);
+                if (!modal) return;
+                var form = modal.querySelector('form');
+                modal.addEventListener('show.bs.modal', function (event) {
+                    var boton = event.relatedTarget;
+                    if (!boton) return;
+                    form.setAttribute('action', boton.getAttribute('data-accion'));
+                    modal.querySelectorAll('[data-cita-descripcion]').forEach(function (el) {
+                        el.textContent = boton.getAttribute('data-descripcion') || '';
+                    });
+                    form.querySelector('input[name="volver"]').value = boton.getAttribute('data-volver') || '';
+                    var motivo = form.querySelector('textarea[name="motivo"]');
+                    if (motivo) {
+                        motivo.value = '';
+                        motivo.classList.remove('is-invalid');
+                    }
+                });
+                var motivo = form.querySelector('textarea[name="motivo"]');
+                if (motivo) {
+                    modal.addEventListener('shown.bs.modal', function () { motivo.focus(); });
+                    motivo.addEventListener('input', function () {
+                        if (motivo.value.trim().length >= 5) motivo.classList.remove('is-invalid');
+                    });
+                    form.addEventListener('submit', function (event) {
+                        var largo = motivo.value.trim().length;
+                        if (largo < 5 || largo > 255) {
+                            event.preventDefault();
+                            motivo.classList.add('is-invalid');
+                            motivo.focus();
+                        }
+                    });
+                }
+            });
+        })();
+    </script>
+</th:block>
 
 </body>
 </html>

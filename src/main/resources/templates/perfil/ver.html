@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Mi perfil - Luas Pets</title>
 </head>
 <body>
@@ -16,37 +17,71 @@
 
     <div class="container-fluid p-4 pt-2">
         <div class="row g-4">
-            <!-- COLUMNA IZQUIERDA: identidad -->
-            <div class="col-12 col-lg-4">
-                <div class="lp-card p-4 text-center">
-                    <div class="d-inline-flex align-items-center justify-content-center mx-auto mb-3"
-                        style="width: 96px; height: 96px; border-radius: 50%; background-color: var(--lp-primary-soft); color: var(--lp-primary); font-size: 2.25rem; font-weight: 700;">
-                        <span th:text="${#strings.substring(usuario.nombre, 0, 1)}">U</span>
-                    </div>
-                    <p class="mb-1" style="font-size: 1.25rem; font-weight: 700; color: var(--lp-ink);"
-                        th:text="${usuario.nombre} + ' ' + ${usuario.apellido}">Nombre Apellido</p>
-                    <p class="mb-2" style="font-size: 0.85rem; color: var(--lp-muted);" th:text="${usuario.email}">correo@ejemplo.com</p>
-                    <span class="lp-badge"
-                        th:classappend="${rolActual == 'admin'} ? 'lp-badge-primary' : (${rolActual == 'doctor'} ? 'lp-badge-info' : 'lp-badge-success')"
-                        th:text="${rolTexto}">Rol</span>
+            <!-- COLUMNA IZQUIERDA: identidad y resumen de seguridad (fija en escritorio) -->
+            <div class="col-12 col-lg-4 col-xxl-3">
+                <div class="lp-profile-aside">
+                    <div class="lp-card lp-profile-identity p-4 text-center">
+                        <div class="lp-profile-avatar mx-auto mb-3">
+                            <span th:text="${#strings.substring(usuario.nombre, 0, 1)}">U</span>
+                        </div>
+                        <p class="mb-1" style="font-size: 1.25rem; font-weight: 700; color: var(--lp-ink);"
+                            th:text="${usuario.nombre} + ' ' + ${usuario.apellido}">Nombre Apellido</p>
+                        <p class="mb-2 text-break" style="font-size: 0.85rem; color: var(--lp-muted);" th:text="${usuario.email}">correo@ejemplo.com</p>
+                        <span class="lp-badge"
+                            th:classappend="${rolActual == 'admin'} ? 'lp-badge-primary' : (${rolActual == 'doctor'} ? 'lp-badge-info' : 'lp-badge-success')"
+                            th:text="${rolTexto}">Rol</span>
 
-                    <div class="mt-4 pt-3 text-start" style="border-top: 1px solid var(--lp-border);">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small" style="color: var(--lp-muted);">Miembro desde</span>
-                            <span class="small fw-medium" style="color: var(--lp-ink);" th:text="${fechaRegistroTexto}">1 de enero de 2026</span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="small" style="color: var(--lp-muted);">Estado de la cuenta</span>
-                            <span class="lp-badge lp-badge-success">Activa</span>
-                        </div>
+                        <dl class="lp-profile-facts mt-4 mb-0 text-start">
+                            <div>
+                                <dt>Miembro desde</dt>
+                                <dd th:text="${fechaRegistroTexto}">1 de enero de 2026</dd>
+                            </div>
+                            <div>
+                                <dt>Estado de la cuenta</dt>
+                                <dd><span class="lp-badge lp-badge-success">Activa</span></dd>
+                            </div>
+                            <div>
+                                <dt>Teléfono</dt>
+                                <dd th:text="${usuario.telefono != null and !#strings.isEmpty(usuario.telefono)} ? ${usuario.telefono} : 'Sin registrar'">912345678</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="lp-card p-4 mt-4">
+                        <p class="lp-profile-kicker mb-3">Seguridad de la cuenta</p>
+                        <a href="#seguridad-password" class="lp-profile-check">
+                            <span class="lp-profile-check-icon ok"><i class="bi bi-key-fill"></i></span>
+                            <span>
+                                <span class="d-block fw-semibold" style="color: var(--lp-ink);">Contraseña</span>
+                                <span class="d-block small" style="color: var(--lp-body);">Protegida con cifrado</span>
+                            </span>
+                        </a>
+                        <a href="#seguridad-2fa" class="lp-profile-check">
+                            <span class="lp-profile-check-icon" th:classappend="${usuario.twoFactorEnabled} ? 'ok' : 'warn'">
+                                <i class="bi" th:classappend="${usuario.twoFactorEnabled} ? 'bi-shield-check' : 'bi-shield-exclamation'"></i>
+                            </span>
+                            <span>
+                                <span class="d-block fw-semibold" style="color: var(--lp-ink);">Verificación en dos pasos</span>
+                                <span class="d-block small" style="color: var(--lp-body);"
+                                    th:text="${usuario.twoFactorEnabled} ? 'Activada' : 'Recomendado activarla'">Recomendado activarla</span>
+                            </span>
+                        </a>
                     </div>
                 </div>
             </div>
 
             <!-- COLUMNA DERECHA: formularios -->
-            <div class="col-12 col-lg-8">
-                <div class="lp-card p-4 p-md-5 mb-4">
-                    <h2 class="lp-section-title mb-3">Datos personales</h2>
+            <div class="col-12 col-lg-8 col-xxl-9">
+              <div class="row g-4">
+                <div class="col-12 col-xxl-6">
+                <section class="lp-card lp-profile-section p-4 p-md-5" aria-labelledby="tituloDatos">
+                    <div class="lp-section-head">
+                        <span class="lp-section-head-icon"><i class="bi bi-person-lines-fill"></i></span>
+                        <div>
+                            <h2 class="lp-section-title mb-0" id="tituloDatos">Datos personales</h2>
+                            <p class="small mb-0" style="color: var(--lp-body);">Así te verán los doctores y el equipo de Luas Pets.</p>
+                        </div>
+                    </div>
 
                     <div class="lp-alert lp-alert-success" th:if="${exito}">
                         <i class="bi bi-check-circle"></i> <span th:text="${exito}"></span>
@@ -55,46 +90,57 @@
                         <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
                     </div>
 
-                    <form th:action="@{/perfil/datos}" method="post" class="needs-validation" novalidate>
+                    <form th:action="@{/perfil/datos}" method="post" class="needs-validation lp-profile-form" novalidate>
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
                                 <label for="nombre" class="form-label fw-medium">Nombres</label>
                                 <input type="text" class="form-control" id="nombre" name="nombre"
-                                    th:value="${usuario.nombre}" required />
+                                    th:value="${usuario.nombre}" autocomplete="given-name" required />
                                 <div class="invalid-feedback">Ingresa tu nombre</div>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label for="apellido" class="form-label fw-medium">Apellidos</label>
                                 <input type="text" class="form-control" id="apellido" name="apellido"
-                                    th:value="${usuario.apellido}" required />
+                                    th:value="${usuario.apellido}" autocomplete="family-name" required />
                                 <div class="invalid-feedback">Ingresa tu apellido</div>
                             </div>
-                            <div class="col-12">
+                            <div class="col-12 col-md-6">
                                 <label for="email" class="form-label fw-medium">Correo electrónico</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
                                     <input type="email" class="form-control" id="email" th:value="${usuario.email}" disabled />
                                 </div>
-                                <div class="form-text">El correo no se puede modificar porque es tu identificador de acceso.</div>
+                                <div class="form-text">Es tu identificador de acceso, no se puede modificar.</div>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label for="telefono" class="form-label fw-medium">Teléfono</label>
-                                <input type="text" class="form-control" id="telefono" name="telefono"
-                                    th:value="${usuario.telefono}" pattern="[0-9]{9}" />
-                                <div class="form-text">9 dígitos, sin espacios ni guiones</div>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white"><i class="bi bi-telephone"></i></span>
+                                    <input type="tel" class="form-control" id="telefono" name="telefono" inputmode="numeric"
+                                        th:value="${usuario.telefono}" pattern="[0-9]{9}" maxlength="9" autocomplete="tel" />
+                                </div>
+                                <div class="form-text">9 dígitos, sin espacios ni guiones.</div>
                             </div>
                         </div>
 
-                        <div class="d-flex justify-content-end mt-4">
+                        <div class="lp-form-actions">
                             <button type="submit" class="lp-btn-primary border-0">
                                 <i class="bi bi-check-lg me-1"></i>Guardar cambios
                             </button>
                         </div>
                     </form>
+                </section>
                 </div>
 
-                <div class="lp-card p-4 p-md-5">
-                    <h2 class="lp-section-title mb-3">Cambiar contraseña</h2>
+                <div class="col-12 col-xxl-6">
+                <section class="lp-card lp-profile-section p-4 p-md-5" id="seguridad-password" aria-labelledby="tituloPassword">
+                    <div class="lp-section-head">
+                        <span class="lp-section-head-icon"><i class="bi bi-key"></i></span>
+                        <div>
+                            <h2 class="lp-section-title mb-0" id="tituloPassword">Cambiar contraseña</h2>
+                            <p class="small mb-0" style="color: var(--lp-body);">Usa al menos 8 caracteres que no utilices en otros sitios.</p>
+                        </div>
+                    </div>
 
                     <div class="lp-alert lp-alert-success" th:if="${exitoPassword}">
                         <i class="bi bi-check-circle"></i> <span th:text="${exitoPassword}"></span>
@@ -103,83 +149,119 @@
                         <i class="bi bi-exclamation-triangle"></i> <span th:text="${errorPassword}"></span>
                     </div>
 
-                    <form th:action="@{/perfil/password}" method="post" class="needs-validation" novalidate id="formPassword">
-                        <div class="mb-3">
-                            <label for="passwordActual" class="form-label fw-medium">Contraseña actual</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
-                                <input type="password" class="form-control" id="passwordActual" name="passwordActual" required />
-                                <button type="button" class="btn input-group-text" id="toggleActual" style="cursor: pointer;">
-                                    <i class="bi bi-eye" id="toggleActualIcon"></i>
-                                </button>
-                                <div class="invalid-feedback">Ingresa tu contraseña actual</div>
+                    <form th:action="@{/perfil/password}" method="post" class="needs-validation lp-profile-form" novalidate id="formPassword">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="passwordActual" class="form-label fw-medium">Contraseña actual</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+                                    <input type="password" class="form-control" id="passwordActual" name="passwordActual"
+                                        autocomplete="current-password" required />
+                                    <button type="button" class="btn input-group-text" id="toggleActual" aria-label="Mostrar u ocultar contraseña actual">
+                                        <i class="bi bi-eye" id="toggleActualIcon"></i>
+                                    </button>
+                                    <div class="invalid-feedback">Ingresa tu contraseña actual</div>
+                                </div>
                             </div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="passwordNueva" class="form-label fw-medium">Nueva contraseña</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
-                                <input type="password" class="form-control" id="passwordNueva" name="passwordNueva" minlength="8" required />
-                                <button type="button" class="btn input-group-text" id="toggleNueva" style="cursor: pointer;">
-                                    <i class="bi bi-eye" id="toggleNuevaIcon"></i>
-                                </button>
-                                <div class="invalid-feedback">Debe tener al menos 8 caracteres</div>
+                            <div class="col-12 col-md-6">
+                                <label for="passwordNueva" class="form-label fw-medium">Nueva contraseña</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+                                    <input type="password" class="form-control" id="passwordNueva" name="passwordNueva" minlength="8"
+                                        autocomplete="new-password" required />
+                                    <button type="button" class="btn input-group-text" id="toggleNueva" aria-label="Mostrar u ocultar nueva contraseña">
+                                        <i class="bi bi-eye" id="toggleNuevaIcon"></i>
+                                    </button>
+                                    <div class="invalid-feedback">Debe tener al menos 8 caracteres</div>
+                                </div>
                             </div>
-                            <div class="form-text">Debe contener al menos 8 caracteres.</div>
-                        </div>
-                        <div class="mb-4">
-                            <label for="passwordConfirmacion" class="form-label fw-medium">Confirmar nueva contraseña</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
-                                <input type="password" class="form-control" id="passwordConfirmacion" name="passwordConfirmacion" required />
-                                <button type="button" class="btn input-group-text" id="toggleConfirmacion" style="cursor: pointer;">
-                                    <i class="bi bi-eye" id="toggleConfirmacionIcon"></i>
-                                </button>
-                                <div class="invalid-feedback" id="passwordConfirmacionFeedback">Las contraseñas no coinciden</div>
+                            <div class="col-12 col-md-6">
+                                <label for="passwordConfirmacion" class="form-label fw-medium">Confirmar nueva contraseña</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+                                    <input type="password" class="form-control" id="passwordConfirmacion" name="passwordConfirmacion"
+                                        autocomplete="new-password" required />
+                                    <button type="button" class="btn input-group-text" id="toggleConfirmacion" aria-label="Mostrar u ocultar confirmación">
+                                        <i class="bi bi-eye" id="toggleConfirmacionIcon"></i>
+                                    </button>
+                                    <div class="invalid-feedback" id="passwordConfirmacionFeedback">Las contraseñas no coinciden</div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="d-flex justify-content-end">
+                        <div class="lp-form-actions">
                             <button type="submit" class="lp-btn-primary border-0">
                                 <i class="bi bi-shield-lock me-1"></i>Actualizar contraseña
                             </button>
                         </div>
                     </form>
+                </section>
                 </div>
+
+                <div class="col-12">
+                <section class="lp-card p-4 p-md-5" id="seguridad-2fa" aria-labelledby="titulo2fa">
+                    <div class="lp-section-head">
+                        <span class="lp-section-head-icon"><i class="bi bi-shield-lock"></i></span>
+                        <div class="flex-grow-1">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <h2 class="lp-section-title mb-0" id="titulo2fa">Verificación en dos pasos</h2>
+                                <span class="lp-badge"
+                                    th:classappend="${usuario.twoFactorEnabled} ? 'lp-badge-success' : 'lp-badge-warning'"
+                                    th:text="${usuario.twoFactorEnabled ? 'Activada' : 'Desactivada'}">Desactivada</span>
+                            </div>
+                            <p class="small mb-0" style="color: var(--lp-body);">Pide un código de tu app autenticadora además de la contraseña.</p>
+                        </div>
+                    </div>
+
+                    <div class="lp-alert lp-alert-danger" th:if="${errorMfa}">
+                        <i class="bi bi-exclamation-triangle"></i> <span th:text="${errorMfa}"></span>
+                    </div>
+
+                    <div th:unless="${usuario.twoFactorEnabled}" class="lp-mfa-cta">
+                        <p class="mb-0 small" style="color: var(--lp-body);">
+                            Funciona con Google Authenticator, Microsoft Authenticator, Aegis o 2FAS. Tarda menos de un minuto.
+                        </p>
+                        <a class="lp-btn-primary flex-shrink-0 text-center" th:href="@{/2fa/configurar}">
+                            <i class="bi bi-shield-plus me-1"></i>Activar verificación
+                        </a>
+                    </div>
+
+                    <div th:if="${usuario.twoFactorEnabled}">
+                        <p class="small" style="color: var(--lp-body);">Para administrar esta protección, confirma tu contraseña y un código nuevo del autenticador.</p>
+                        <div class="row g-4">
+                            <div class="col-12" th:classappend="${usuario.rol.name() == 'ADMIN'} ? '' : 'col-xl-6'">
+                                <form th:action="@{/2fa/recuperacion}" method="post" class="lp-mfa-panel">
+                                    <p class="fw-semibold mb-3" style="color: var(--lp-ink);"><i class="bi bi-arrow-repeat me-1"></i>Códigos de recuperación</p>
+                                    <label class="form-label fw-medium" for="recPassword">Contraseña actual</label>
+                                    <input class="form-control mb-3" id="recPassword" name="passwordActual" type="password" autocomplete="current-password" required>
+                                    <label class="form-label fw-medium" for="recCodigo">Código de 6 dígitos</label>
+                                    <input class="form-control mb-3" id="recCodigo" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+                                    <button class="lp-btn-outline w-100" type="submit">Regenerar códigos de recuperación</button>
+                                </form>
+                            </div>
+                            <div class="col-12 col-xl-6" th:unless="${usuario.rol.name() == 'ADMIN'}">
+                                <form th:action="@{/2fa/desactivar}" method="post" class="lp-mfa-panel lp-mfa-panel-danger">
+                                    <p class="fw-semibold mb-3" style="color: var(--lp-danger);"><i class="bi bi-shield-x me-1"></i>Desactivar protección</p>
+                                    <label class="form-label fw-medium" for="desPassword">Contraseña actual</label>
+                                    <input class="form-control mb-3" id="desPassword" name="passwordActual" type="password" autocomplete="current-password" required>
+                                    <label class="form-label fw-medium" for="desCodigo">Código de 6 dígitos</label>
+                                    <input class="form-control mb-3" id="desCodigo" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+                                    <button class="lp-btn-danger-outline w-100" type="submit">Desactivar verificación en dos pasos</button>
+                                </form>
+                            </div>
+                        </div>
+                        <p class="small mt-3 mb-0" style="color: var(--lp-muted);" th:if="${usuario.rol.name() == 'ADMIN'}">
+                            <i class="bi bi-info-circle me-1"></i>La verificación en dos pasos es obligatoria para administradores.
+                        </p>
+                    </div>
+                </section>
+                </div>
+              </div>
             </div>
         </div>
     </div>
 </div>
 
-<section class="container mb-4">
-<div class="card p-4">
-<h2 class="h5">Verificación en dos pasos</h2>
-<div class="lp-alert lp-alert-danger" th:if="${errorMfa}" th:text="${errorMfa}">
-</div>
-<p>Estado: <strong th:text="${usuario.twoFactorEnabled ? 'Activada' : 'Desactivada'}">
-</strong>
-</p>
-<a th:unless="${usuario.twoFactorEnabled}" class="lp-btn-primary" th:href="@{/2fa/configurar}">Activar verificación en dos pasos</a>
-<div th:if="${usuario.twoFactorEnabled}">
-<p>Para administrar esta protección, confirma tu contraseña y un código nuevo del autenticador.</p>
-<form th:action="@{/2fa/recuperacion}" method="post" class="mb-4">
-<label>Contraseña actual<input class="form-control" name="passwordActual" type="password" autocomplete="current-password" required>
-</label>
-<label>Código de 6 dígitos<input class="form-control" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
-</label>
-<button class="btn btn-outline-primary" type="submit">Regenerar códigos de recuperación</button>
-</form>
-<form th:unless="${usuario.rol.name() == 'ADMIN'}" th:action="@{/2fa/desactivar}" method="post">
-<label>Contraseña actual<input class="form-control" name="passwordActual" type="password" autocomplete="current-password" required>
-</label>
-<label>Código de 6 dígitos<input class="form-control" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
-</label>
-<button class="btn btn-outline-danger" type="submit">Desactivar verificación en dos pasos</button>
-</form>
-<p th:if="${usuario.rol.name() == 'ADMIN'}">La verificación en dos pasos es obligatoria para administradores.</p>
-</div>
-</div>
-</section>
 <div th:replace="~{fragments/layout :: scripts}"></div>
 
 <script>

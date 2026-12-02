@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Mis mascotas - Luas Pets</title>
 </head>
 <body>
@@ -25,6 +26,9 @@
         <div class="lp-alert lp-alert-success" th:if="${param.exito}">
             <i class="bi bi-check-circle"></i> Mascota registrada correctamente
         </div>
+        <div class="lp-alert lp-alert-info" th:if="${param.baja}">
+            <i class="bi bi-archive"></i> La mascota fue dada de baja. Su historial clínico se conserva en la clínica.
+        </div>
 
         <div th:if="${#lists.isEmpty(mascotas)}" class="lp-card lp-empty-state">
             <i class="bi bi-heart"></i>
@@ -41,7 +45,7 @@
                 <input type="text" id="buscarMascota" placeholder="Buscar por nombre..." autocomplete="off" />
             </div>
 
-            <div id="gridMascotas" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <div id="gridMascotas" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xxl-4 g-4">
                 <div class="col" th:each="mascota : ${mascotas}"
                     th:with="foto=${mascota.fotoUrl != null and !#strings.isEmpty(mascota.fotoUrl)} ? ${mascota.fotoUrl} : (${mascota.especie == 'Perro'} ? @{/images/default-perro.jpg} : (${mascota.especie == 'Gato'} ? @{/images/default-gato.jpg} : @{/images/default-otro.jpg}))">
                     <div class="lp-pet-card lp-card-hover h-100" th:attr="data-nombre=${#strings.toLowerCase(mascota.nombre)}">
@@ -55,7 +59,7 @@
                                     th:text="${mascota.estado == null or mascota.estado.name() == 'ACTIVO'} ? 'Activo' :
                                               (${mascota.estado.name() == 'EN_TRATAMIENTO'} ? 'En tratamiento' : 'Inactivo')">Estado</span>
                             </div>
-                            <p class="lp-pet-meta" th:text="${mascota.raza} + ' · ' + ${mascota.especie}">Raza · Especie</p>
+                            <p class="lp-pet-meta" th:text="${#strings.isEmpty(mascota.raza)} ? ${mascota.especie} : ${mascota.raza} + ' · ' + ${mascota.especie}">Raza · Especie</p>
                             <div class="row g-2 mb-3">
                                 <div class="col-6">
                                     <div class="lp-data-box">
@@ -92,12 +96,18 @@
     document.querySelectorAll('.lp-edad-calc').forEach(function (el) {
         var fecha = el.getAttribute('data-nacimiento');
         if (!fecha) { el.textContent = '-'; return; }
-        var nacimiento = new Date(fecha);
+        var p = fecha.split('-');
+        var nacimiento = new Date(+p[0], +p[1] - 1, +p[2]);
         var hoy = new Date();
-        var edad = hoy.getFullYear() - nacimiento.getFullYear();
-        var m = hoy.getMonth() - nacimiento.getMonth();
-        if (m < 0 || (m === 0 && hoy.getDate() < nacimiento.getDate())) edad--;
-        el.textContent = edad >= 0 ? edad + (edad === 1 ? ' año' : ' años') : '-';
+        var meses = (hoy.getFullYear() - nacimiento.getFullYear()) * 12 + (hoy.getMonth() - nacimiento.getMonth());
+        if (hoy.getDate() < nacimiento.getDate()) meses--;
+        if (meses < 0) { el.textContent = '-'; return; }
+        if (meses < 12) {
+            el.textContent = meses < 1 ? 'Recién nacido' : meses + (meses === 1 ? ' mes' : ' meses');
+            return;
+        }
+        var edad = Math.floor(meses / 12);
+        el.textContent = edad + (edad === 1 ? ' año' : ' años');
     });
 
     var inputBuscar = document.getElementById('buscarMascota');

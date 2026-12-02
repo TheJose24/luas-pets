@@ -230,6 +230,26 @@ body {
 /* ==========================================
    ALERTS
    ========================================== */
+/* Botones compactos y aviso con siguiente paso (usados en varias vistas). */
+.lp-btn-sm {
+    padding: 6px 14px;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.lp-btn-link-danger {
+    background: none;
+    border: 0;
+    padding: 6px 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--lp-danger);
+}
+
+.lp-alert.lp-next-step {
+    flex-wrap: wrap;
+}
+
 .lp-alert {
     display: flex;
     align-items: center;
@@ -1385,3 +1405,639 @@ a.lp-exp-summary-card:hover {
         width: calc(100vw - 1.5rem);
     }
 }
+
+/* ==========================================
+   UTILIDADES RESPONSIVE DE ANCHO
+   Bootstrap 5 no trae w-{bp}-auto; las plantillas las usan para que los
+   botones ocupen todo el ancho en móvil y su ancho natural desde el breakpoint.
+   ========================================== */
+@media (min-width: 576px) { .w-sm-auto { width: auto !important; } }
+@media (min-width: 768px) { .w-md-auto { width: auto !important; } }
+@media (min-width: 992px) { .w-lg-auto { width: auto !important; } }
+
+/* La barra lateral solo desplaza en vertical; evita la barra horizontal. */
+.lp-sidebar { overflow-x: hidden; }
+
+/* ==========================================
+   MODO DEMOSTRACIÓN (login)
+   ========================================== */
+.lp-demo-access {
+    border: 1px dashed var(--lp-primary-light);
+    background-color: var(--lp-primary-tint);
+    border-radius: 14px;
+    padding: 1rem;
+}
+
+.lp-demo-access-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--lp-primary-dark);
+}
+
+.lp-demo-account {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    background-color: var(--lp-surface);
+    border: 1px solid var(--lp-border);
+    border-radius: 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.lp-demo-account:hover,
+.lp-demo-account:focus-visible {
+    border-color: var(--lp-primary);
+    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.12);
+    transform: translateY(-1px);
+}
+
+.lp-demo-account-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background-color: var(--lp-primary-soft);
+    color: var(--lp-primary);
+    font-size: 1.1rem;
+}
+
+/* ==========================================
+   VERIFICACIÓN EN DOS PASOS (2FA)
+   ========================================== */
+.lp-mfa {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: radial-gradient(circle at top, var(--lp-primary-tint), var(--lp-bg) 60%);
+}
+
+.lp-mfa-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 2rem;
+    box-shadow: 0 20px 40px rgba(16, 24, 40, 0.08);
+}
+
+.lp-mfa-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 800;
+    color: var(--lp-ink);
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+}
+
+.lp-mfa-shield {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background-color: var(--lp-primary-soft);
+    color: var(--lp-primary);
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+}
+
+.lp-mfa-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--lp-ink);
+    margin-bottom: 0.5rem;
+}
+
+.lp-mfa-text {
+    color: var(--lp-body);
+    font-size: 0.95rem;
+}
+
+.lp-mfa-code-input {
+    letter-spacing: 0.4em;
+    text-align: center;
+    font-weight: 700;
+}
+
+.lp-mfa-card details summary {
+    color: var(--lp-primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    margin-bottom: 0.75rem;
+}
+
+.lp-mfa-codes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    list-style: none;
+    padding: 1rem;
+    background-color: var(--lp-bg);
+    border: 1px dashed var(--lp-border);
+    border-radius: 12px;
+}
+
+.lp-mfa-codes code {
+    color: var(--lp-ink);
+    font-size: 0.8rem;
+}
+
+.lp-mfa-card hr {
+    border-color: var(--lp-border);
+    opacity: 1;
+}
+
+.lp-mfa-logout {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    color: var(--lp-body);
+    font-weight: 600;
+    padding: 0.5rem;
+}
+
+.lp-mfa-logout:hover {
+    color: var(--lp-danger);
+}
+
+/* ==========================================
+   PRIMEROS PASOS (dashboard cliente)
+   ========================================== */
+.lp-onboarding {
+    border-color: var(--lp-primary-soft);
+    background: linear-gradient(135deg, var(--lp-surface), var(--lp-primary-tint));
+}
+
+.lp-onboarding-step {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    height: 100%;
+    padding: 0.9rem 1rem;
+    background-color: var(--lp-surface);
+    border: 1px solid var(--lp-border);
+    border-radius: 12px;
+    text-decoration: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.lp-onboarding-step:hover {
+    border-color: var(--lp-primary);
+    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.1);
+    transform: translateY(-1px);
+}
+
+.lp-onboarding-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: var(--lp-primary-soft);
+    color: var(--lp-primary);
+    font-size: 1.1rem;
+}
+
+.lp-onboarding-step.done {
+    opacity: 0.7;
+}
+
+.lp-onboarding-step.done .lp-onboarding-num {
+    background-color: var(--lp-success);
+    color: #ffffff;
+}
+
+/* ==========================================
+   MI PERFIL
+   ========================================== */
+
+@media (min-width: 992px) {
+    .lp-profile-aside {
+        position: sticky;
+        top: 1.5rem;
+    }
+}
+
+.lp-profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--lp-primary-soft), var(--lp-primary-tint));
+    color: var(--lp-primary);
+    font-size: 2.25rem;
+    font-weight: 800;
+    box-shadow: 0 0 0 6px var(--lp-primary-tint);
+}
+
+.lp-profile-facts > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0;
+    border-top: 1px solid var(--lp-border);
+}
+
+.lp-profile-facts dt {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--lp-muted);
+}
+
+.lp-profile-facts dd {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--lp-ink);
+    text-align: right;
+}
+
+.lp-profile-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--lp-muted);
+}
+
+.lp-profile-check {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.65rem;
+    margin: 0 -0.65rem;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.lp-profile-check:hover {
+    background-color: var(--lp-bg);
+}
+
+.lp-profile-check-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    font-size: 1.1rem;
+}
+
+.lp-profile-check-icon.ok { background-color: #d1fae5; color: var(--lp-success); }
+.lp-profile-check-icon.warn { background-color: #fef3c7; color: var(--lp-warning); }
+
+.lp-section-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    margin-bottom: 1.5rem;
+}
+
+.lp-section-head-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background-color: var(--lp-primary-tint);
+    color: var(--lp-primary);
+    font-size: 1.15rem;
+}
+
+.lp-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--lp-border);
+}
+
+@media (max-width: 575.98px) {
+    .lp-form-actions > * {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+.lp-mfa-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    background-color: var(--lp-bg);
+    border: 1px dashed var(--lp-border);
+}
+
+.lp-mfa-panel {
+    height: 100%;
+    padding: 1.25rem;
+    border: 1px solid var(--lp-border);
+    border-radius: 12px;
+    background-color: var(--lp-surface);
+}
+
+.lp-mfa-panel-danger {
+    border-color: #fecaca;
+    background-color: #fffafa;
+}
+
+.lp-btn-danger-outline {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1px solid #fecaca;
+    background-color: var(--lp-surface);
+    color: var(--lp-danger);
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.lp-btn-danger-outline:hover {
+    background-color: #fef2f2;
+}
+
+/* Botón de mostrar/ocultar contraseña dentro de un input-group:
+   .btn de Bootstrap deja borde y fondo transparentes y anula .input-group-text. */
+.input-group > .btn.input-group-text {
+    background-color: var(--lp-surface);
+    border-color: var(--bs-border-color, #dee2e6);
+    color: var(--lp-muted);
+}
+
+.input-group > .btn.input-group-text:hover,
+.input-group > .btn.input-group-text:focus-visible {
+    background-color: var(--lp-bg);
+    color: var(--lp-primary);
+}
+
+/* Secciones del perfil con la misma altura cuando van lado a lado. */
+.lp-profile-section {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.lp-profile-form {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.lp-profile-form .lp-form-actions {
+    margin-top: auto;
+}
+
+.lp-profile-form > .row {
+    margin-bottom: 1.5rem;
+}
+
+/* Los íconos dentro de botones/enlaces de un estado vacío conservan su tamaño normal. */
+.lp-empty-state :is(a, button) i {
+    font-size: inherit;
+    color: inherit;
+    margin-bottom: 0;
+}
+
+/* ==========================================
+   TARJETA DE AYUDA (formularios)
+   ========================================== */
+.lp-help-card {
+    background: linear-gradient(160deg, var(--lp-surface), var(--lp-primary-tint));
+}
+
+@media (min-width: 992px) {
+    .lp-help-card {
+        position: sticky;
+        top: 1.5rem;
+    }
+}
+
+.lp-help-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.9rem;
+}
+
+.lp-help-list li {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--lp-body);
+    line-height: 1.45;
+}
+
+.lp-help-list li i {
+    color: var(--lp-primary);
+    font-size: 1.05rem;
+    flex-shrink: 0;
+    margin-top: 0.05rem;
+}
+
+.lp-help-list strong {
+    color: var(--lp-ink);
+}
+
+/* ==========================================
+   UX FERIA: pedidos, carrito, acceso (bloque agregado)
+   - lp-badge-danger / lp-alert-warning: variantes que faltaban
+   - lp-order-steps: linea de tiempo del estado del pedido
+   - lp-order-success: encabezado "¡Pedido recibido!"
+   - lp-qty-stepper: steppers -/+ de la pagina del carrito
+   - lp-temp-password: contraseña temporal mostrada al admin
+   ========================================== */
+.lp-badge-danger {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.lp-alert-warning {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.lp-order-steps {
+    display: flex;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.lp-order-step {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+    color: var(--lp-muted);
+}
+
+/* Conector entre pasos: va del borde de este punto al del siguiente. */
+.lp-order-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 19px;
+    left: calc(50% + 24px);
+    right: calc(-50% + 24px);
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--lp-border);
+}
+
+.lp-order-step.is-done:not(:last-child)::after {
+    background-color: var(--lp-primary);
+}
+
+.lp-order-step-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 2px solid var(--lp-border);
+    background-color: var(--lp-surface);
+    color: var(--lp-muted);
+    font-size: 1rem;
+}
+
+.lp-order-step-text strong {
+    display: block;
+    font-size: 0.9rem;
+    color: inherit;
+}
+
+.lp-order-step-text small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--lp-muted);
+}
+
+.lp-order-step.is-done,
+.lp-order-step.is-current {
+    color: var(--lp-ink);
+}
+
+.lp-order-step.is-done .lp-order-step-dot {
+    border-color: var(--lp-primary);
+    background-color: var(--lp-primary-soft);
+    color: var(--lp-primary-dark);
+}
+
+.lp-order-step.is-current .lp-order-step-dot {
+    border-color: var(--lp-primary);
+    background-color: var(--lp-primary);
+    color: #ffffff;
+    box-shadow: 0 0 0 4px var(--lp-primary-tint);
+}
+
+.lp-order-step.is-cancelled {
+    color: #991b1b;
+}
+
+.lp-order-step.is-cancelled .lp-order-step-dot {
+    border-color: var(--lp-danger);
+    background-color: var(--lp-danger);
+    color: #ffffff;
+    box-shadow: 0 0 0 4px #fee2e2;
+}
+
+@media (max-width: 575.98px) {
+    .lp-order-steps {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .lp-order-step {
+        flex-direction: row;
+        text-align: left;
+        gap: 0.85rem;
+    }
+
+    .lp-order-step:not(:last-child)::after {
+        top: 44px;
+        bottom: -14px;
+        left: 19px;
+        right: auto;
+        width: 2px;
+        height: auto;
+    }
+}
+
+.lp-order-success {
+    border-left: 4px solid var(--lp-primary);
+    background: linear-gradient(135deg, var(--lp-primary-tint) 0%, var(--lp-surface) 60%);
+}
+
+.lp-order-success-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 18px;
+    background-color: var(--lp-primary);
+    color: #ffffff;
+    font-size: 1.8rem;
+}
+
+.lp-qty-stepper button {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 1rem;
+}
+
+.lp-qty-stepper button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.lp-qty-stepper .lp-qty-valor {
+    min-width: 32px;
+    font-size: 1rem;
+}
+
+.lp-temp-password {
+    align-items: flex-start;
+}
+
+.lp-temp-password-code {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 8px;
+    background-color: var(--lp-surface);
+    color: var(--lp-ink);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    user-select: all;
+}
+/* ========== fin bloque UX FERIA ========== */

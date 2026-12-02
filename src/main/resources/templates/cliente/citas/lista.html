@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: headRecursos}"></th:block>
     <title>Mis citas - Luas Pets</title>
 </head>
 <body>
@@ -74,7 +75,7 @@
                                         th:classappend="${cita.estado.name() == 'PENDIENTE'} ? 'lp-badge-warning' :
                                                          (${cita.estado.name() == 'CONFIRMADA'} ? 'lp-badge-info' :
                                                          (${cita.estado.name() == 'ATENDIDA'} ? 'lp-badge-success' : 'lp-badge-secondary'))"
-                                        th:text="${cita.estado}">Estado</span>
+                                        th:text="${cita.estado.etiqueta}">Estado</span>
                                 </td>
                                 <td>
                                     <div class="d-flex flex-wrap gap-2"
